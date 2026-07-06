@@ -1,0 +1,1719 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMIS NODE API — Complete Technical Documentation</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --accent: #2980b9;
+    --success: #27ae60;
+    --warning: #e67e22;
+    --danger: #c0392b;
+    --light: #f4f6f9;
+    --border: #d1d8e0;
+    --text: #2c3e50;
+    --muted: #7f8c8d;
+    --code-bg: #1e2d3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    background: #fff;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    page-break-after: always;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #1a3a5c 0%, #2980b9 100%);
+    color: #fff;
+    text-align: center;
+    padding: 60px;
+  }
+  .cover .logo { font-size: 52px; margin-bottom: 20px; }
+  .cover h1 { font-size: 36px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
+  .cover .subtitle { font-size: 16px; opacity: 0.85; margin-bottom: 40px; }
+  .cover .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px 40px; text-align: left; font-size: 13px;
+    background: rgba(255,255,255,0.12); padding: 24px 36px;
+    border-radius: 8px; min-width: 420px;
+  }
+  .cover .meta-grid span { opacity: 0.75; }
+  .cover .meta-grid strong { font-size: 14px; }
+  .cover .badge {
+    margin-top: 36px; background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 20px; border-radius: 20px; font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TOC ── */
+  .toc { page-break-after: always; padding: 50px 60px; }
+  .toc h2 { font-size: 24px; color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 28px; }
+  .toc ol { counter-reset: toc; list-style: none; }
+  .toc > ol > li { margin-bottom: 10px; }
+  .toc > ol > li > a { font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
+  .toc > ol > li > ol { margin-top: 6px; margin-left: 20px; }
+  .toc > ol > li > ol > li { margin-bottom: 4px; }
+  .toc > ol > li > ol > li > a { font-size: 13px; color: var(--accent); text-decoration: none; }
+  .toc .dot-leader { border-bottom: 1px dotted var(--border); flex: 1; margin: 0 6px 3px; display: inline-block; width: 80px; }
+
+  /* ── Sections ── */
+  .section { padding: 50px 60px; page-break-before: always; }
+  .section:first-of-type { page-break-before: avoid; }
+
+  h1.section-title {
+    font-size: 28px; color: var(--primary);
+    border-left: 5px solid var(--accent);
+    padding-left: 16px; margin-bottom: 8px;
+  }
+  .section-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 32px; }
+
+  h2.sub { font-size: 18px; color: var(--primary); margin: 28px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3.subsub { font-size: 14px; color: var(--accent); margin: 20px 0 8px; font-weight: 600; }
+
+  p { margin-bottom: 12px; }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12.5px; }
+  thead { background: var(--primary); color: #fff; }
+  thead th { padding: 10px 12px; text-align: left; font-weight: 600; letter-spacing: 0.3px; }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:hover { background: #e8f4fd; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg); color: #abb2bf;
+    padding: 16px 20px; border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11.5px; overflow-x: auto; margin-bottom: 16px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  code {
+    background: #eaf2fb; color: #2471a3;
+    padding: 1px 5px; border-radius: 3px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11.5px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── Badges / Pills ── */
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+  }
+  .pill-get { background: #d5f5e3; color: #1e8449; }
+  .pill-post { background: #fef9e7; color: #b7950b; }
+  .pill-put { background: #eaf2fb; color: #1a5276; }
+  .pill-delete { background: #fadbd8; color: #922b21; }
+  .pill-new { background: #d5f5e3; color: #1e8449; border: 1px solid #1e8449; }
+  .pill-security { background: #fdedec; color: #922b21; border: 1px solid #c0392b; }
+
+  /* ── Alert boxes ── */
+  .alert {
+    padding: 14px 18px; border-radius: 6px; margin-bottom: 16px;
+    border-left: 4px solid; font-size: 12.5px;
+  }
+  .alert-info { background: #eaf2fb; border-color: var(--accent); }
+  .alert-warning { background: #fef9e7; border-color: var(--warning); }
+  .alert-danger { background: #fdedec; border-color: var(--danger); }
+  .alert-success { background: #eafaf1; border-color: var(--success); }
+  .alert strong { display: block; margin-bottom: 4px; }
+
+  /* ── JSDoc card ── */
+  .jsdoc {
+    background: #fafbfc; border: 1px solid var(--border);
+    border-radius: 6px; margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .jsdoc-header {
+    background: var(--primary); color: #fff;
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .jsdoc-body { padding: 14px 16px; }
+  .jsdoc-meta {
+    display: grid; grid-template-columns: 140px 1fr;
+    gap: 6px 12px; font-size: 12px; margin-bottom: 12px;
+  }
+  .jsdoc-meta .key { color: var(--muted); font-weight: 600; }
+  .jsdoc-meta .val { color: var(--text); }
+
+  /* ── Changelog table ── */
+  .changelog-table thead { background: #2c3e50; }
+
+  /* ── Diagram / ASCII ── */
+  .diagram {
+    background: #f8f9fa; border: 1px solid var(--border);
+    border-radius: 6px; padding: 20px;
+    font-family: 'Consolas', monospace; font-size: 11.5px;
+    line-height: 1.5; white-space: pre; overflow-x: auto;
+    margin-bottom: 20px;
+  }
+
+  /* ── Section divider ── */
+  .divider { border: none; border-top: 2px solid var(--border); margin: 24px 0; }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; padding-left: 24px; position: relative; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ── Footer ── */
+  .page-footer {
+    position: running(footer);
+    font-size: 10px; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 6px;
+    display: flex; justify-content: space-between;
+  }
+
+  @page {
+    margin: 20mm 18mm;
+    @bottom-center { content: element(footer); }
+  }
+
+  @media print {
+    .section { page-break-before: always; padding: 30px 0; }
+    .cover { height: auto; min-height: 90vh; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COVER PAGE
+════════════════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="logo">🏥</div>
+  <h1>HMIS NODE API</h1>
+  <div class="subtitle">Hospital Management Information System — Complete Technical Documentation</div>
+
+  <div class="meta-grid">
+    <span>Version</span>          <strong>v1.0.0</strong>
+    <span>Document Date</span>    <strong>25 June 2026</strong>
+    <span>Author</span>           <strong>HMIS Development Team</strong>
+    <span>Status</span>           <strong>Active / Production</strong>
+    <span>Base URL</span>         <strong>/api/v1</strong>
+    <span>Confidentiality</span>  <strong>Internal Use Only</strong>
+  </div>
+
+  <div class="badge">CONFIDENTIAL — NOT FOR PUBLIC DISTRIBUTION</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+════════════════════════════════════════════════════════════════════ -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li>
+      <a href="#hld">8. High Level Design (HLD)</a>
+      <ol>
+        <li><a href="#hld-overview">8.1 System Overview &amp; Architecture Diagram</a></li>
+        <li><a href="#hld-tiers">8.2 Tier Responsibilities</a></li>
+        <li><a href="#hld-request-flow">8.3 Request Flow — Authenticated API Call</a></li>
+        <li><a href="#hld-jwt">8.4 JWT Authentication Architecture</a></li>
+        <li><a href="#hld-rbac">8.5 Role-Based Access Control (RBAC)</a></li>
+        <li><a href="#hld-scalability">8.6 Scalability Strategy</a></li>
+        <li><a href="#hld-security">8.7 Security Architecture</a></li>
+        <li><a href="#hld-tech">8.8 Technology Stack</a></li>
+        <li><a href="#hld-deployment">8.9 Deployment Topology</a></li>
+        <li><a href="#hld-failure">8.10 Failure Modes &amp; Recovery</a></li>
+        <li><a href="#hld-observability">8.11 Observability</a></li>
+        <li><a href="#hld-auth-full">8.12 Authentication &amp; Authorization — Full Security Model</a></li>
+        <li><a href="#hld-encryption">8.13 Request/Response Data Encryption</a></li>
+      </ol>
+    </li>
+    <li>
+      <a href="#lld">9. Low Level Design (LLD)</a>
+      <ol>
+        <li><a href="#lld-structure">9.1 Repository &amp; Module Structure</a></li>
+        <li><a href="#lld-layers">9.2 Layer Contracts</a></li>
+        <li><a href="#lld-middleware">9.3 Express Middleware Chain</a></li>
+        <li><a href="#lld-auth-mw">9.4 Authentication Middleware Detail</a></li>
+        <li><a href="#lld-jwt">9.5 JWT Token Design</a></li>
+        <li><a href="#lld-redis">9.6 Redis Key Schema</a></li>
+        <li><a href="#lld-db">9.7 Database, Schema &amp; Prisma Configuration</a></li>
+        <li><a href="#lld-cluster">9.8 Cluster / Process Model</a></li>
+        <li><a href="#lld-nginx">9.9 Nginx Configurations</a></li>
+        <li><a href="#lld-validation">9.10 Validation Design</a></li>
+        <li><a href="#lld-errors">9.11 Error Handling Design</a></li>
+        <li><a href="#lld-logging">9.12 Logging Design</a></li>
+        <li><a href="#lld-sequences">9.13 Sequence Diagrams</a></li>
+        <li><a href="#lld-response">9.14 Response Shape Contract</a></li>
+        <li><a href="#lld-env">9.15 Environment Variables — Full Reference</a></li>
+        <li><a href="#lld-constants">9.16 Constants Reference</a></li>
+        <li><a href="#lld-auth-detail">9.17 Authentication &amp; Authorization — Route-Level Patterns</a></li>
+        <li><a href="#lld-encryption-impl">9.18 Request/Response Data Encryption — Implementation</a></li>
+        <li><a href="#lld-db-audit">9.19 Logging — Database Audit Log Table</a></li>
+      </ol>
+    </li>
+    <li>
+      <a href="#dev">10. Development Guide</a>
+      <ol>
+        <li><a href="#dev-new-module">10.1 Adding a New Module</a></li>
+        <li><a href="#dev-i18n">10.2 Language Support (Hindi ↔ English)</a></li>
+      </ol>
+    </li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     1. High Level Design (HLD)
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="hld">
+  <h1 class="section-title">8. High Level Design (HLD)</h1>
+  <p class="section-subtitle">System topology, component responsibilities, data flow, JWT architecture, scalability, and security boundaries from an architectural perspective.</p>
+
+  <h2 class="sub" id="hld-overview">8.1 System Overview &amp; Architecture Diagram</h2>
+  <p>HMIS is a multi-tier, horizontally scalable web application. All application state is externalized (PostgreSQL + Redis), making every tier stateless and independently scalable.</p>
+
+  <div class="diagram">                   ┌──────────────────────────────────────────────────────────────────────┐
+                   │                      INTERNET / CLIENT                           │
+                   │             Browsers · Mobile Apps · Third-party Systems         │
+                   └──────────────────────────────┬───────────────────────────────────┘
+                                                  │ HTTPS (443)
+                   ┌──────────────────────────────▼───────────────────────────────────┐
+                   │                     LOAD BALANCER (LB)                           │
+                   │              Nginx / AWS ALB / Cloudflare LB                     │
+                   │    • SSL Termination    • DDoS Protection                        │
+                   │    • Health Checks      • Sticky Sessions (disabled)             │
+                   └──────────┬───────────────────────────────────────────────────────┘
+                              │
+           ┌──────────────────┼──────────────────┐
+           │                  │                  │
+┌──────────▼───────┐ ┌────────▼──────────┐ ┌────▼──────────────┐
+│  React Frontend  │ │  React Frontend   │ │  React Frontend   │
+│      (R1)        │ │      (R2)         │ │      (R3)         │
+│  Nginx static    │ │  Nginx static     │ │  Nginx static     │
+│  Port: 80/443    │ │  Port: 80/443     │ │  Port: 80/443     │
+└──────────┬───────┘ └────────┬──────────┘ └────┬──────────────┘
+           └──────────────────┼──────────────────┘
+                              │ HTTP/REST
+                   ┌──────────▼───────────────────────────────────────────────────────┐
+                   │                       API GATEWAY                                │
+                   │            Nginx upstream / Kong / AWS API Gateway               │
+                   │   • Rate Limiting     • Request Routing                          │
+                   │   • CORS Enforcement  • Auth Header Forward                      │
+                   │   • Request Logging   • Circuit Breaker (optional)               │
+                   └──────────┬───────────────────────────────────────────────────────┘
+                              │
+           ┌──────────────────┼──────────────────┐
+           │                  │                  │
+┌──────────▼───────┐ ┌────────▼──────────┐ ┌────▼──────────────┐
+│  Node.js API     │ │  Node.js API      │ │  Node.js API      │
+│      (N1)        │ │      (N2)         │ │      (N3)         │
+│  Express 5       │ │  Express 5        │ │  Express 5        │
+│  Cluster Mode    │ │  Cluster Mode     │ │  Cluster Mode     │
+│  Port: 5000      │ │  Port: 5000       │ │  Port: 5000       │
+└──────────┬───────┘ └────────┬──────────┘ └────┬──────────────┘
+           └──────────────────┼──────────────────┘
+                              │
+           ┌──────────────────┼──────────────────┐
+           │                                     │
+┌──────────▼──────────────────┐   ┌──────────────▼────────────────────┐
+│       Redis Cluster          │   │    PostgreSQL (Primary +           │
+│  • Refresh Tokens (7 days)   │   │    Read Replica)                   │
+│  • OTP (10-min TTL)          │   │  • Schema: auth  (users, roles)    │
+│  • Token Blacklist           │   │  • Schema: public (all domain)     │
+│  • Session Cache             │   │  • Conn Pool: 15 per Node instance │
+│  Port: 6379                  │   │  Port: 5432                        │
+└──────────────────────────────┘   └───────────────────────────────────┘
+                              │
+           ┌──────────────────┼──────────────────┐
+           │                                     │
+┌──────────▼──────────────────┐   ┌──────────────▼────────────────────┐
+│       Email Service          │   │     File / Object Storage          │
+│    SMTP via Nodemailer        │   │   Local uploads/ or AWS S3         │
+│  • OTP emails                │   │  • Lab reports, prescriptions      │
+│  • Notifications             │   │  • Document attachments            │
+└──────────────────────────────┘   └───────────────────────────────────┘</div>
+
+  <h2 class="sub" id="hld-tiers">8.2 Tier Responsibilities</h2>
+
+  <h3 class="subsub">8.2.1 Load Balancer</h3>
+  <table>
+    <thead><tr><th>Responsibility</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>SSL termination</td><td>HTTPS → HTTP internally; certificates managed at LB</td></tr>
+      <tr><td>Routing</td><td>Distributes traffic to React Frontend replicas (R1–R3)</td></tr>
+      <tr><td>Health checks</td><td>Probes <code>/health</code> on each upstream; removes failed nodes</td></tr>
+      <tr><td>DDoS / rate limiting</td><td>First line of defense; drops obvious abuse</td></tr>
+      <tr><td>HTTP → HTTPS redirect</td><td>Forces all traffic to TLS</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.2.2 React Frontend (R1, R2, R3)</h3>
+  <table>
+    <thead><tr><th>Aspect</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Technology</td><td>React 18 + Vite, served via Nginx static hosting</td></tr>
+      <tr><td>Auth</td><td>Stores JWT access token in memory (not localStorage) to prevent XSS theft</td></tr>
+      <tr><td>Token storage</td><td>Refresh token in httpOnly cookie or secure memory</td></tr>
+      <tr><td>API calls</td><td>All calls go through the API Gateway on <code>/api/*</code></td></tr>
+      <tr><td>Scaling</td><td>Identical stateless replicas; add/remove without coordination</td></tr>
+      <tr><td>Health</td><td>Nginx serves 200 on <code>GET /</code> — used for LB health probe</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.2.3 API Gateway</h3>
+  <table>
+    <thead><tr><th>Responsibility</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Rate limiting</td><td>Global: 100 req/15 min; Auth endpoints: 10 req/15 min</td></tr>
+      <tr><td>Routing</td><td>Forwards <code>/api/v1/*</code> to Node API cluster (round-robin)</td></tr>
+      <tr><td>CORS enforcement</td><td>Validates <code>Origin</code> header against whitelist</td></tr>
+      <tr><td>Header forwarding</td><td><code>X-Real-IP</code>, <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code></td></tr>
+      <tr><td>Circuit breaker</td><td>Stops routing to a failing Node API node (optional, via Kong)</td></tr>
+      <tr><td>Auth header passthrough</td><td>JWT <code>Authorization</code> header forwarded transparently</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.2.4 Node.js API (N1, N2, N3)</h3>
+  <table>
+    <thead><tr><th>Aspect</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Express 5 (async-native error handling)</td></tr>
+      <tr><td>Process model</td><td>Node.js <code>cluster</code> — 1 worker per CPU core</td></tr>
+      <tr><td>Auth</td><td>Verifies JWT access token on every protected route</td></tr>
+      <tr><td>Business logic</td><td>Enforces hospital domain rules via service layer</td></tr>
+      <tr><td>DB access</td><td>Prisma 7 with <code>@prisma/adapter-pg</code> → PostgreSQL connection pool</td></tr>
+      <tr><td>Cache access</td><td>ioredis → Redis for token storage, OTP, blacklist checks</td></tr>
+      <tr><td>Scaling</td><td>All three nodes are identical; shared state is in Redis + PostgreSQL</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.2.5 PostgreSQL Schemas</h3>
+  <table>
+    <thead><tr><th>Schema</th><th>Tables</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>auth</code></td><td>users, roles</td><td>Authentication and identity</td></tr>
+      <tr><td><code>public</code></td><td>patients, doctors, appointments, opd_visits, ipd_admissions, bills, bill_items, medicines, dispensations, lab_tests, lab_orders</td><td>Hospital domain data</td></tr>
+    </tbody>
+  </table>
+  <p>Connection pool: 15 connections per Node API instance (N1+N2+N3 = 45 total maximum).</p>
+
+  <h2 class="sub" id="hld-request-flow">8.3 Request Flow — Authenticated API Call</h2>
+  <div class="diagram">Browser
+  │
+  │  HTTPS GET https://hmis.hospital.com/api/v1/patients
+  │  Authorization: Bearer &lt;access-token&gt;
+  │
+  ▼
+Load Balancer                   (SSL terminated, forwarded as HTTP)
+  │
+  ▼
+React Frontend Nginx            (passes /api/* to API Gateway)
+  │
+  ▼
+API Gateway                     (validates rate limit, forwards headers)
+  │
+  ▼
+Node.js API (round-robin)
+  │
+  ├── Helmet               sets security headers
+  ├── CORS                 validates Origin
+  ├── Rate Limiter         checks req/IP counter
+  ├── Body Parser          parses JSON body
+  ├── Request Logger       logs to Winston
+  ├── Router               matches /api/v1/patients
+  ├── authenticate()       jwt.verify(token, ACCESS_SECRET) → req.user
+  ├── authorize('admin')   checks req.user.role
+  ├── validate(schema)     Joi validates query/params/body
+  ├── Controller           extracts input, calls service
+  ├── Service              applies business rules
+  └── Repository           Prisma → PostgreSQL
+                               │
+                           Response JSON
+  ◄──────────────────────────────────────────────────────────
+  200 OK { success: true, data: [...] }</div>
+
+  <h2 class="sub" id="hld-jwt">8.4 JWT Authentication Architecture</h2>
+  <div class="diagram">LOGIN FLOW
+──────────
+POST /auth/login {email, password}
+        │
+┌───────▼───────────────────────┐
+│  Validate credentials         │
+│  bcrypt.compare (12 rounds)   │
+└───────┬───────────────────────┘
+        │
+┌───────▼───────────────────────┐
+│  buildTokenPair(user)         │
+│  AT: JWT 15m (ACCESS_SECRET)  │
+│  RT: JWT 7d  (REFRESH_SECRET) │
+└───────┬───────────────────────┘
+        │
+┌───────▼───────────────────────┐
+│  Redis SET                    │
+│  refresh_token:{userId}       │
+│  EX 604800 (7 days)           │
+└───────────────────────────────┘
+Response: { accessToken, refreshToken }
+
+
+AUTHENTICATED REQUEST
+─────────────────────
+Authorization: Bearer &lt;AT&gt;
+        │
+┌───────▼───────────────────────┐
+│  jwt.verify(AT, ACCESS_SECRET)│
+│  decode: {id, email, role}    │
+│  (optional) check blacklist   │
+└───────┬───────────────────────┘
+        │
+┌───────▼───────────────────────┐
+│  authorize(role)              │
+│  req.user.role ∈ allowedSet   │
+└───────────────────────────────┘
+        → Controller
+
+
+TOKEN REFRESH
+─────────────
+POST /auth/refresh { refreshToken }
+        │
+┌───────▼───────────────────────┐
+│  jwt.verify(RT,REFRESH_SECRET)│
+│  decode → userId              │
+└───────┬───────────────────────┘
+        │
+┌───────▼───────────────────────┐
+│  Redis GET refresh_token:{id} │
+│  stored === presented? ✓      │
+└───────┬───────────────────────┘
+        │
+┌───────▼───────────────────────┐
+│  Issue new token pair         │
+│  Redis SET new RT (old gone)  │
+└───────────────────────────────┘
+Response: { accessToken, refreshToken }</div>
+
+  <h2 class="sub" id="hld-rbac">8.5 Role-Based Access Control (RBAC)</h2>
+  <div class="diagram">super_admin ──┐
+              ├── Full system access
+admin ─────────┤
+              │
+doctor ────────┼── Clinical data (patients, OPD, IPD, lab, prescriptions)
+nurse ─────────┤
+              │
+pharmacist ────┼── Pharmacy (medicines, dispensation)
+lab_tech ──────┤
+              │
+receptionist ──┼── Registration, appointments, billing
+              │
+patient ───────┘── Self-service (own profile, appointments)</div>
+  <p>Enforced at the API layer via <code>authorize(...roles)</code> middleware. The JWT payload carries <code>role</code> — no database lookup on every request.</p>
+
+  <h2 class="sub" id="hld-scalability">8.6 Scalability Strategy</h2>
+  <table>
+    <thead><tr><th>Tier</th><th>Scale Method</th></tr></thead>
+    <tbody>
+      <tr><td>React Frontend</td><td>Add more Nginx replicas; LB distributes traffic</td></tr>
+      <tr><td>API Gateway</td><td>Scale as a single reverse proxy or use managed service (Kong, AWS)</td></tr>
+      <tr><td>Node.js API</td><td>Add more Node instances (N4, N5…); all stateless</td></tr>
+      <tr><td>Redis</td><td>Redis Cluster (sharding) or Redis Sentinel (HA)</td></tr>
+      <tr><td>PostgreSQL</td><td>Read replicas for report queries; connection pooling via PgBouncer</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Stateless design:</strong> All application state lives in Redis (tokens, OTP) or PostgreSQL (data). No in-memory session. Any Node API node can serve any request.</p>
+  <p><strong>Process-level scaling (per node):</strong> Each Node API instance runs <code>cluster</code> mode — 1 OS process per CPU core. A 4-core server runs 4 Express workers sharing the same port via OS round-robin.</p>
+
+  <h2 class="sub" id="hld-security">8.7 Security Architecture</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Control</th></tr></thead>
+    <tbody>
+      <tr><td>Network</td><td>TLS everywhere; HTTPS-only via LB redirect</td></tr>
+      <tr><td>Gateway</td><td>Rate limiting, CORS, HTTP Parameter Pollution (HPP)</td></tr>
+      <tr><td>Application</td><td>Helmet headers, JWT verification, RBAC</td></tr>
+      <tr><td>Input</td><td>Joi schema validation on every request body/params/query</td></tr>
+      <tr><td>Credentials</td><td>Passwords: bcrypt 12 rounds; Tokens: HS256 JWT with strong secrets (64+ chars)</td></tr>
+      <tr><td>Tokens</td><td>Access token: 15 min; Refresh: rotated on use + stored in Redis</td></tr>
+      <tr><td>OTP</td><td>crypto.randomInt (CSPRNG), 10-min TTL, single-use</td></tr>
+      <tr><td>Database</td><td>Parameterized queries via Prisma (SQL injection prevented)</td></tr>
+      <tr><td>Container</td><td>Non-root user (UID 1000), minimal Alpine image</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="hld-tech">8.8 Technology Stack</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Technology</th><th>Version</th></tr></thead>
+    <tbody>
+      <tr><td>Runtime</td><td>Node.js</td><td>22 LTS</td></tr>
+      <tr><td>API Framework</td><td>Express</td><td>5.x</td></tr>
+      <tr><td>ORM</td><td>Prisma</td><td>7.x</td></tr>
+      <tr><td>Database driver</td><td>@prisma/adapter-pg</td><td>7.x</td></tr>
+      <tr><td>Database</td><td>PostgreSQL</td><td>16</td></tr>
+      <tr><td>Cache / Token store</td><td>Redis</td><td>7.x</td></tr>
+      <tr><td>Redis client</td><td>ioredis</td><td>latest</td></tr>
+      <tr><td>Auth</td><td>jsonwebtoken</td><td>latest</td></tr>
+      <tr><td>Password hash</td><td>bcryptjs</td><td>12 rounds</td></tr>
+      <tr><td>Validation</td><td>Joi</td><td>latest</td></tr>
+      <tr><td>Logging</td><td>Winston + daily-rotate</td><td>latest</td></tr>
+      <tr><td>API Docs</td><td>swagger-jsdoc + swagger-ui</td><td>latest</td></tr>
+      <tr><td>Frontend</td><td>React 18 + Vite</td><td>18.x / 5.x</td></tr>
+      <tr><td>Reverse proxy</td><td>Nginx</td><td>1.25+</td></tr>
+      <tr><td>Containerization</td><td>Docker + docker-compose</td><td>latest</td></tr>
+      <tr><td>Process manager</td><td>Node cluster / PM2</td><td>built-in / latest</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="hld-deployment">8.9 Deployment Topology</h2>
+  <div class="diagram">┌──────────────────────────────────────────────────────────────────────┐
+│                        Production Cluster                            │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │  Load Balancer (1 instance — managed service or HA pair)     │   │
+│  │  Port 443 (HTTPS) → Port 80 (HTTP internal)                  │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌─────────────┐   ┌─────────────┐   ┌─────────────┐               │
+│  │   React R1  │   │   React R2  │   │   React R3  │               │
+│  │  (Docker)   │   │  (Docker)   │   │  (Docker)   │               │
+│  └─────────────┘   └─────────────┘   └─────────────┘               │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │  API Gateway (Nginx upstream / Kong)                         │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌─────────────┐   ┌─────────────┐   ┌─────────────┐               │
+│  │  Node API   │   │  Node API   │   │  Node API   │               │
+│  │    N1       │   │    N2       │   │    N3       │               │
+│  │  (Docker)   │   │  (Docker)   │   │  (Docker)   │               │
+│  │  4 workers  │   │  4 workers  │   │  4 workers  │               │
+│  └─────────────┘   └─────────────┘   └─────────────┘               │
+│                                                                      │
+│  ┌──────────────────────────┐   ┌───────────────────────────────┐   │
+│  │  Redis 7 Cluster         │   │  PostgreSQL 18 (Primary +     │   │
+│  │  (or Sentinel HA pair)   │   │  1 Read Replica)              │   │
+│  └──────────────────────────┘   └───────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────┘</div>
+
+  <h2 class="sub" id="hld-failure">8.10 Failure Modes &amp; Recovery</h2>
+  <table>
+    <thead><tr><th>Failure</th><th>Impact</th><th>Recovery</th></tr></thead>
+    <tbody>
+      <tr><td>Single React replica down</td><td>LB removes from pool; other replicas serve traffic</td><td>LB health check + auto-restart</td></tr>
+      <tr><td>Single Node API node down</td><td>API Gateway removes from upstream; others serve</td><td>Watchdog restart + LB health check</td></tr>
+      <tr><td>Node.js worker crash</td><td>Primary process forks a replacement worker</td><td>Built-in cluster auto-fork</td></tr>
+      <tr><td>Redis unavailable</td><td>Auth fails (token verification fails)</td><td>Redis HA (Sentinel); AT still verifiable for 15 min</td></tr>
+      <tr><td>PostgreSQL primary down</td><td>All write operations fail</td><td>Read replica promotion (manual or automated)</td></tr>
+      <tr><td>API Gateway overload</td><td>Rate limiter triggers; clients get 429</td><td>Managed gateway auto-scales</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="hld-observability">8.11 Observability</h2>
+  <table>
+    <thead><tr><th>Signal</th><th>Tool</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Application logs</td><td>Winston + daily-rotate</td><td>JSON logs — app, error, exceptions, rejections files</td></tr>
+      <tr><td>Log aggregation</td><td>Datadog / Loki / CloudWatch</td><td>Ship from containers via log driver</td></tr>
+      <tr><td>Metrics</td><td>Prometheus + Grafana (optional)</td><td>Node process metrics, request rates, error rates</td></tr>
+      <tr><td>Uptime / health</td><td>LB health probe</td><td><code>GET /api/v1/health</code> → 200</td></tr>
+      <tr><td>Distributed tracing</td><td>OpenTelemetry (future)</td><td>Trace request across Gateway → Node → DB</td></tr>
+      <tr><td>Alerts</td><td>PagerDuty / OpsGenie</td><td>Trigger on error log spike or health check failure</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="hld-auth-full">8.12 Authentication &amp; Authorization — Full Security Model</h2>
+  <p>Consolidates all identity and access-control decisions at the architecture level. Low-level implementation is in <strong>§9.4</strong> (auth middleware) and <strong>§9.5</strong> (JWT token design).</p>
+
+  <h3 class="subsub">8.12.1 Token Lifecycle</h3>
+  <table>
+    <thead><tr><th>Token</th><th>Client Storage</th><th>TTL</th><th>Rotation Policy</th></tr></thead>
+    <tbody>
+      <tr><td>Access Token (AT)</td><td>In-memory only — never <code>localStorage</code></td><td>15 min</td><td>Re-issued on every <code>/auth/refresh</code> call</td></tr>
+      <tr><td>Refresh Token (RT)</td><td><code>httpOnly</code> cookie or secure memory</td><td>7 days</td><td>Rotated on use — old RT deleted from Redis before new RT is stored</td></tr>
+      <tr><td>OTP</td><td>Never stored client-side — Redis only</td><td>10 min</td><td>Single-use; deleted from Redis immediately after first successful verify</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.12.2 Role × Module Permission Matrix</h3>
+  <table>
+    <thead>
+      <tr><th>Module</th><th>super_admin</th><th>admin</th><th>doctor</th><th>nurse</th><th>pharmacist</th><th>lab_tech</th><th>receptionist</th><th>patient</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Auth (own profile)</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td></tr>
+      <tr><td>User Management</td><td>✅ CRUD</td><td>✅ CRUD</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td></tr>
+      <tr><td>Patients</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ R</td><td>✅ R</td><td>🔒</td><td>🔒</td><td>✅ CRUD</td><td>✅ own record</td></tr>
+      <tr><td>Doctors</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ own</td><td>✅ R</td><td>🔒</td><td>🔒</td><td>✅ R</td><td>✅ R</td></tr>
+      <tr><td>Appointments</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ R</td><td>✅ R</td><td>🔒</td><td>🔒</td><td>✅ CRUD</td><td>✅ own CRUD</td></tr>
+      <tr><td>OPD Visits</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ RU</td><td>🔒</td><td>🔒</td><td>✅ R</td><td>🔒</td></tr>
+      <tr><td>IPD Admissions</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ RU</td><td>🔒</td><td>🔒</td><td>✅ R</td><td>🔒</td></tr>
+      <tr><td>Billing</td><td>✅ CRUD</td><td>✅ CRUD</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td><td>✅ CRUD</td><td>✅ own R</td></tr>
+      <tr><td>Pharmacy</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ R</td><td>✅ R</td><td>✅ CRUD</td><td>🔒</td><td>🔒</td><td>🔒</td></tr>
+      <tr><td>Laboratory</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ CRUD</td><td>✅ R</td><td>🔒</td><td>✅ CRUD</td><td>🔒</td><td>🔒</td></tr>
+      <tr><td>Reports</td><td>✅</td><td>✅</td><td>✅ own</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td><td>🔒</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:var(--muted)">✅ CRUD = Create+Read+Update+Delete &nbsp;|&nbsp; ✅ R = Read only &nbsp;|&nbsp; ✅ RU = Read+Update &nbsp;|&nbsp; 🔒 = No access</p>
+
+  <h3 class="subsub">8.12.3 Auth Security Policies</h3>
+  <table>
+    <thead><tr><th>Policy</th><th>Value / Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Password minimum length</td><td>8 characters — validated by Joi on registration and password reset</td></tr>
+      <tr><td>Password hashing</td><td>bcrypt, cost factor 12 (≈ 250 ms/hash on modern hardware)</td></tr>
+      <tr><td>Login brute-force protection</td><td>Rate limiter: 10 req / 15 min per IP on all <code>/auth/*</code> routes</td></tr>
+      <tr><td>OTP entropy</td><td><code>crypto.randomInt(100000, 999999)</code> — CSPRNG, 6 digits</td></tr>
+      <tr><td>Token revocation on logout</td><td>RT deleted from Redis; AT added to Redis blacklist until its natural expiry</td></tr>
+      <tr><td>Concurrent session policy</td><td>One RT per user — new login overwrites existing RT in Redis (single-session model)</td></tr>
+      <tr><td>JWT secret strength</td><td>Both ACCESS and REFRESH secrets must be ≥ 64 random characters</td></tr>
+      <tr><td>HTTPS enforcement</td><td>Load Balancer redirects HTTP → HTTPS; HSTS header injected by Helmet</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="hld-encryption">8.13 Request/Response Data Encryption</h2>
+  <p>HMIS handles Protected Health Information (PHI). Encryption is applied at every layer — transport, storage, and application — to meet healthcare data-security requirements. Implementation detail is in <strong>§9.18</strong>.</p>
+
+  <h3 class="subsub">8.13.1 In-Transit Encryption (Transport Layer)</h3>
+  <table>
+    <thead><tr><th>Hop</th><th>Protocol</th><th>Enforced By</th></tr></thead>
+    <tbody>
+      <tr><td>Client ↔ Load Balancer</td><td>TLS 1.2 / TLS 1.3</td><td>LB SSL certificate (CA-signed / Let's Encrypt)</td></tr>
+      <tr><td>LB → Frontend Nginx</td><td>HTTP (private VPC only)</td><td>Network-level isolation; no public route</td></tr>
+      <tr><td>Frontend → API Gateway</td><td>HTTP (private VPC)</td><td>Network isolation</td></tr>
+      <tr><td>API Gateway → Node.js API</td><td>HTTP (private VPC)</td><td>Network isolation</td></tr>
+      <tr><td>Node.js API → PostgreSQL</td><td>SSL (<code>sslmode=require</code>)</td><td>pg.Pool ssl config + PostgreSQL ssl.conf</td></tr>
+      <tr><td>Node.js API → Redis</td><td>TLS (port 6380 in production)</td><td>ioredis <code>tls</code> option</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.13.2 At-Rest Encryption (Storage Layer)</h3>
+  <table>
+    <thead><tr><th>Data Store</th><th>Encryption Method</th></tr></thead>
+    <tbody>
+      <tr><td>PostgreSQL volume</td><td>Volume-level AES-256 (AWS EBS encryption or LUKS)</td></tr>
+      <tr><td>Redis volume</td><td>Volume-level AES-256</td></tr>
+      <tr><td>File / S3 uploads</td><td>AWS S3 SSE-S3 (AES-256) or encrypted local disk</td></tr>
+      <tr><td>Backups</td><td>GPG-encrypted before off-site transfer</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">8.13.3 Application-Level Field Encryption (PHI)</h3>
+  <table>
+    <thead><tr><th>Field Category</th><th>Examples</th><th>Treatment</th></tr></thead>
+    <tbody>
+      <tr><td>National identifiers</td><td>Aadhaar / national ID</td><td>AES-256-GCM encrypted at application layer</td></tr>
+      <tr><td>Clinical diagnosis text</td><td>OPD / IPD diagnosis notes</td><td>AES-256-GCM encrypted at application layer</td></tr>
+      <tr><td>Contact details</td><td>Phone, address</td><td>Stored plain; access restricted by RBAC</td></tr>
+      <tr><td>Passwords</td><td>User password</td><td>bcrypt hash (irreversible) — plaintext never stored</td></tr>
+      <tr><td>JWT refresh tokens</td><td>Redis-stored RT</td><td>Signed JWT opaque blob; Redis is network-isolated</td></tr>
+    </tbody>
+  </table>
+  <div class="alert alert-warning">
+    <strong>Key Management Requirement</strong>
+    The AES field-encryption key (<code>FIELD_ENCRYPTION_KEY</code>) must be stored in a secrets manager (AWS Secrets Manager, HashiCorp Vault) — never in <code>.env</code> files or source control. Rotate annually or immediately upon suspected compromise.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     2. Low Level Design (LLD)
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="lld">
+  <h1 class="section-title">9. Low Level Design (LLD)</h1>
+  <p class="section-subtitle">Internal design of every component — module contracts, middleware pipeline, JWT implementation, Redis schema, Nginx configs, endpoint map, error handling, sequence diagrams, and constants.</p>
+
+  <h2 class="sub" id="lld-structure">9.1 Repository &amp; Module Structure</h2>
+  <pre><code>d:\hmis-api\
+├── src/
+│   ├── server.js                     # Entry point — cluster manager
+│   ├── app.js                        # Express app factory — middleware chain
+│   ├── routes/
+│   │   └── index.js                  # Mounts all module routers under /api/v1
+│   ├── config/
+│   │   ├── database.js               # pg.Pool + Prisma 7 PrismaPg adapter
+│   │   ├── redis.js                  # ioredis client, lazyConnect
+│   │   ├── logger.js                 # Winston + daily-rotate-file
+│   │   └── swagger.js                # swagger-jsdoc + swagger-ui-express
+│   ├── middlewares/
+│   │   ├── auth.middleware.js         # authenticate() + authorize()
+│   │   ├── role.middleware.js         # Role helper utilities
+│   │   ├── validation.middleware.js   # validate(schema) factory
+│   │   └── error.middleware.js        # Global error handler
+│   ├── utils/
+│   │   ├── ApiError.js               # ApiError base + subclasses
+│   │   ├── constants.js              # ROLES, STATUS, REDIS_KEYS, TOKEN_EXPIRY
+│   │   ├── response.js               # sendSuccess() / sendError() helpers
+│   │   ├── jwtToken.js               # buildTokenPair(), verifyToken()
+│   │   ├── helper.js                 # OTP generation, masking
+│   │   └── email.js                  # Nodemailer transport
+│   └── modules/
+│       ├── auth/        patients/    doctors/    appointments/
+│       ├── users/       opd/         ipd/        billing/
+│       └── pharmacy/    laboratory/  reports/
+├── prisma/
+│   ├── schema.prisma                 # Prisma data model
+│   └── migrations/                   # SQL migration history
+├── prisma.config.js                  # Prisma 7 migration config
+├── docker-compose.yml                # API + PostgreSQL + Redis
+└── Dockerfile                        # 4-stage build</code></pre>
+
+  <h2 class="sub" id="lld-layers">9.2 Layer Contracts</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Input</th><th>Output</th><th>Never</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Route</strong></td><td>HTTP request</td><td>Calls next middleware</td><td>Business logic</td></tr>
+      <tr><td><strong>Validator</strong></td><td>req.body / params / query</td><td>Validated+sanitized object, or 422</td><td>Business rules</td></tr>
+      <tr><td><strong>Controller</strong></td><td>req.*</td><td>Calls service → sendSuccess()</td><td>Direct DB access, business logic</td></tr>
+      <tr><td><strong>Service</strong></td><td>Plain JS objects</td><td>Domain objects or throws ApiError</td><td>HTTP errors, direct DB calls</td></tr>
+      <tr><td><strong>Repository</strong></td><td>Plain JS objects</td><td>Prisma model objects or null</td><td>HTTP errors, business rules</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="lld-middleware">9.3 Express Middleware Chain</h2>
+  <div class="diagram">Incoming HTTP Request
+        │
+        ▼
+┌───────────────────┐
+│  helmet()         │  9 security headers: CSP, HSTS, X-Frame-Options, etc.
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  hpp()            │  Prevents HTTP Parameter Pollution (removes duplicate params)
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  cors(options)    │  Validates Origin against CORS_ORIGIN whitelist
+│                   │  Allows: GET, POST, PUT, PATCH, DELETE, OPTIONS
+│                   │  Headers: Content-Type, Authorization
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  rateLimit        │  Global:   100 req / 15 min per IP → 429
+│                   │  Auth:     10 req / 15 min per IP → 429
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  express.json()   │  Parses JSON body, limit: 10 MB
+│  urlencoded()     │  Parses URL-encoded body (forms)
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  requestLogger    │  Winston: logs method, URL, IP, response time (ms)
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  /api/v1/health   │  Healthcheck route — no auth, always 200
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  /api/docs        │  Swagger UI — development only
+└─────────┬─────────┘
+          │
+┌─────────▼─────────┐
+│  router (index)   │  Mounts all module routers under /api/v1/{resource}
+└─────────┬─────────┘
+          │
+    [Per-route: authenticate → authorize → validate → controller]
+          │
+┌─────────▼─────────┐
+│  errorHandler     │  Catches ApiError and unexpected errors
+└─────────┬─────────┘
+          │
+        Response</div>
+
+  <h2 class="sub" id="lld-auth-mw">9.4 Authentication Middleware Detail</h2>
+
+  <h3 class="subsub">9.4.1 authenticate(req, res, next)</h3>
+  <div class="diagram">Extract token from Authorization header
+  └── format: "Bearer &lt;token&gt;"
+  └── missing → 401 Unauthorized
+
+jwt.verify(token, JWT_ACCESS_SECRET)
+  └── expired → 401 TokenExpiredError
+  └── invalid → 401 JsonWebTokenError
+
+(optional) Redis GET blacklist:{jti}
+  └── found → 401 Unauthorized (token revoked)
+
+Set req.user = { id, email, role }
+  └── call next()</div>
+
+  <h3 class="subsub">9.4.2 authorize(...allowedRoles)(req, res, next)</h3>
+  <div class="diagram">req.user must exist (authenticate ran first)
+  └── missing → 401
+
+allowedRoles.includes(req.user.role)
+  └── false → 403 Forbidden
+  └── true  → next()</div>
+
+  <h3 class="subsub">9.4.3 authorizeOwnerOrRoles(paramKey, ...adminRoles)</h3>
+  <div class="diagram">req.user.id === parseInt(req.params[paramKey])  →  owner: pass
+  OR
+adminRoles.includes(req.user.role)              →  admin: pass
+  else → 403 Forbidden</div>
+
+  <h2 class="sub" id="lld-jwt">9.5 JWT Token Design</h2>
+  <h3 class="subsub">9.5.1 Token Payload Shape</h3>
+  <pre><code>// Access token payload (same shape for refresh, different secret + TTL)
+{
+  id:    number,   // user PK
+  email: string,
+  role:  string,   // from ROLES constant
+  iat:   number,   // issued-at (auto)
+  exp:   number    // issued-at + 900s (AT) or + 604800s (RT)
+}</code></pre>
+
+  <h3 class="subsub">9.5.2 buildTokenPair(user) → { accessToken, refreshToken }</h3>
+  <pre><code>accessToken  = jwt.sign(payload, JWT_ACCESS_SECRET,  { expiresIn: '15m' })
+refreshToken = jwt.sign(payload, JWT_REFRESH_SECRET, { expiresIn: '7d'  })
+// Caller persists refreshToken to Redis</code></pre>
+
+  <h3 class="subsub">9.5.3 verifyToken(token, secret) → decoded</h3>
+  <pre><code>jwt.verify(token, secret)
+  → valid:   return decoded payload
+  → expired: throw TokenExpiredError  (caller → 401)
+  → invalid: throw JsonWebTokenError  (caller → 401)</code></pre>
+
+  <h2 class="sub" id="lld-redis">9.6 Redis Key Schema</h2>
+  <table>
+    <thead><tr><th>Key Pattern</th><th>Value</th><th>TTL</th></tr></thead>
+    <tbody>
+      <tr><td><code>refresh_token:{userId}</code></td><td>JWT refresh token string</td><td>7 days</td></tr>
+      <tr><td><code>otp:{email}</code></td><td>6-digit numeric string</td><td>10 minutes</td></tr>
+      <tr><td><code>blacklist:{jti}</code></td><td>"1" (presence = revoked)</td><td>AT original expiry</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">9.6.1 Redis Client Configuration (src/config/redis.js)</h3>
+  <pre><code>ioredis({
+  host:        REDIS_HOST,      // default: 127.0.0.1
+  port:        REDIS_PORT,      // default: 6379
+  password:    REDIS_PASSWORD,  // required in production
+  db:          REDIS_DB,        // default: 0
+  lazyConnect: true,            // connects only on connectRedis() call
+
+  retryStrategy(times) {
+    if (times > 5) return null;         // stop after 5 failures
+    return Math.min(times * 200, 2000); // exponential backoff, max 2 s
+  }
+})</code></pre>
+
+  <h2 class="sub" id="lld-db">9.7 Database, Schema &amp; Prisma Configuration</h2>
+  <h3 class="subsub">9.7.1 pg.Pool Settings (src/config/database.js)</h3>
+  <pre><code>new pg.Pool({
+  host:                    DBHOST,
+  port:                    DBPORT,
+  user:                    DBUSERNAME,
+  password:                DBPASSWORD,
+  database:                DBNAME,
+  max:                     NODE_ENV === 'production' ? 15 : 5,
+  idleTimeoutMillis:       30000,  // 30 s idle before closing connection
+  connectionTimeoutMillis: 5000,   // 5 s max wait for a connection
+})</code></pre>
+
+  <h3 class="subsub">9.7.2 Prisma 7 Adapter Wiring</h3>
+  <pre><code>// prisma.config.js — required for Prisma 7 (url removed from schema.prisma)
+export default defineConfig({
+  earlyAccess: true,
+  schema: './prisma/schema.prisma',
+  migrate: {
+    async adapter() {
+      const pool = new pg.Pool({ connectionString: DATABASE_URL });
+      return new PrismaPg(pool, { schema: 'public' });
+    }
+  }
+});</code></pre>
+
+  <h3 class="subsub">9.7.3 Read / Write Database Split</h3>
+  <div class="alert alert-info">
+    <strong>Performance Architecture — Separate Read and Write Databases</strong>
+    Two separate PostgreSQL instances: a <strong>Write DB (Primary)</strong> for all data-mutation operations and a <strong>Read DB (Replica)</strong> for all query operations. The replica streams changes from the primary via PostgreSQL streaming replication.
+  </div>
+  <table>
+    <thead><tr><th>Database</th><th>Env Variable</th><th>Operations</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Write DB</strong> (Primary)</td>
+        <td><code>DATABASE_URL</code></td>
+        <td>INSERT, UPDATE, DELETE, migrations</td>
+        <td>Single source of truth; guarantees strong consistency for all writes</td>
+      </tr>
+      <tr>
+        <td><strong>Read DB</strong> (Replica)</td>
+        <td><code>DATABASE_READ_URL</code></td>
+        <td>SELECT (all GET endpoints, reports, lists)</td>
+        <td>Offloads read traffic from primary; improves query performance under load</td>
+      </tr>
+    </tbody>
+  </table>
+  <pre><code>// src/config/database.js — dual Prisma clients
+import { PrismaClient } from '@prisma/client';
+
+// Write client — used for all mutations
+export const prismaWrite = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_URL } },
+});
+
+// Read client — used for all SELECT queries
+export const prismaRead = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_READ_URL } },
+});</code></pre>
+  <pre><code>// Usage in Repository Layer
+import { prismaWrite, prismaRead } from '../../config/database.js';
+
+// ✅ Read operation — use Read DB
+export const findById = (id) =>
+  prismaRead.patient.findUnique({ where: { id } });
+
+// ✅ Write operation — use Write DB
+export const create = (data) =>
+  prismaWrite.patient.create({ data });
+
+export const update = (id, data) =>
+  prismaWrite.patient.update({ where: { id }, data });
+
+export const remove = (id) =>
+  prismaWrite.patient.delete({ where: { id } });</code></pre>
+  <div class="alert alert-warning">
+    <strong>Replication Lag Consideration</strong>
+    PostgreSQL streaming replication is near-real-time but not instantaneous. For operations where a write must be immediately visible (e.g., create-then-redirect), read from the Write DB directly. For bulk reads, report queries, and list endpoints the replica is always preferred.
+  </div>
+
+
+  <h2 class="sub" id="lld-cluster">9.8 Cluster / Process Model</h2>
+  <div class="diagram">NODE_ENV=production
+  └── cluster.isPrimary
+        ├── fork() × os.cpus().length   (1 worker per CPU core)
+        └── cluster.on('exit') → fork() (auto-restart crashed workers)
+
+NODE_ENV=development
+  └── single process (no cluster overhead)
+
+Each worker:
+  connectDB()      → pg.Pool + Prisma adapter
+  connectRedis()   → ioredis client
+  app.listen(PORT) → Express server
+
+Graceful shutdown (SIGTERM / SIGINT):
+  server.close()              → stop accepting new connections
+  disconnectDB()              → close Prisma + pg pool
+  process.exit(0)
+  setTimeout(exit(1), 10000)  → hard kill after 10 s</div>
+
+  <h2 class="sub" id="lld-nginx">9.9 Nginx Configurations</h2>
+
+  <h3 class="subsub">9.9.1 React Frontend Nginx (SPA + API proxy)</h3>
+  <pre><code>upstream api_gateway {
+    least_conn;
+    server api-gateway:80;
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html; # SPA fallback
+    }
+
+    location /api/ {
+        proxy_pass         http://api_gateway;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+}</code></pre>
+
+  <h3 class="subsub">9.9.2 API Gateway Nginx (routes to Node API cluster)</h3>
+  <pre><code>upstream node_api_cluster {
+    least_conn;
+    server node-api-1:5000 max_fails=3 fail_timeout=30s;
+    server node-api-2:5000 max_fails=3 fail_timeout=30s;
+    server node-api-3:5000 max_fails=3 fail_timeout=30s;
+    keepalive 64;
+}
+
+limit_req_zone $binary_remote_addr zone=global:10m rate=100r/m;
+limit_req_zone $binary_remote_addr zone=auth:10m   rate=10r/m;
+
+server {
+    listen 80;
+
+    location /api/v1/auth/ {
+        limit_req  zone=auth burst=5 nodelay;
+        proxy_pass http://node_api_cluster;
+    }
+
+    location /api/ {
+        limit_req  zone=global burst=20 nodelay;
+        proxy_pass http://node_api_cluster;
+    }
+
+    location /api/v1/health {
+        proxy_pass http://node_api_cluster;
+        access_log off;
+    }
+}</code></pre>
+
+
+  <h2 class="sub" id="lld-validation">9.10 Validation Design</h2>
+  <pre><code>// src/middlewares/validation.middleware.js
+function validate(schema) {
+  return (req, res, next) => {
+    const { error, value } = schema.validate(req.body, {
+      abortEarly:   false,  // collect all errors, not just first
+      stripUnknown: true,   // remove undeclared fields
+    });
+    if (error) return next(new ValidationError(error.details.map(d => d.message)));
+    req.body = value;       // replace body with sanitized value
+    next();
+  };
+}
+
+// Example schema (patients.validator.js)
+export const createPatientSchema = Joi.object({
+  userId:           Joi.number().integer().required(),
+  dateOfBirth:      Joi.date().iso().required(),
+  gender:           Joi.string().valid('male', 'female', 'other').required(),
+  bloodGroup:       Joi.string().valid('A+','A-','B+','B-','O+','O-','AB+','AB-'),
+  address:          Joi.string().max(500),
+  emergencyContact: Joi.string().max(20),
+});</code></pre>
+
+  <h2 class="sub" id="lld-errors">9.11 Error Handling Design</h2>
+  <h3 class="subsub">9.11.1 ApiError Class Hierarchy</h3>
+  <pre><code>class ApiError extends Error {
+  constructor(statusCode, message, isOperational = true) {
+    super(message);
+    this.statusCode    = statusCode;
+    this.isOperational = isOperational;
+  }
+}
+
+class NotFoundError     extends ApiError { constructor(m) { super(404, m) } }
+class UnauthorizedError extends ApiError { constructor(m) { super(401, m) } }
+class ForbiddenError    extends ApiError { constructor(m) { super(403, m) } }
+class ValidationError   extends ApiError { constructor(m) { super(422, m) } }
+class ConflictError     extends ApiError { constructor(m) { super(409, m) } }
+class BadRequestError   extends ApiError { constructor(m) { super(400, m) } }</code></pre>
+
+  <h3 class="subsub">9.11.2 Error Middleware Decision Tree</h3>
+  <div class="diagram">err received by error.middleware.js
+        │
+        ├── err.isOperational === true
+        │     └── ApiError subclass — safe to expose message
+        │           res.status(err.statusCode).json({
+        │             success: false, status: err.statusCode,
+        │             message: err.message, timestamp })
+        │
+        └── err.isOperational === false (or unknown)
+              └── Programming/unexpected error
+                    production: message = "Internal Server Error"
+                    development: message = err.message + stack
+                    res.status(500).json({ success: false, status: 500, ... })</div>
+
+  <h2 class="sub" id="lld-logging">9.12 Logging Design</h2>
+  <pre><code>// src/config/logger.js
+winston.createLogger({
+  level:  LOG_LEVEL || 'info',
+  format: combine(timestamp(), errors({ stack: true }), json()),
+  transports: [
+    // Console — development only (colorized)
+    new Console({ silent: NODE_ENV === 'production' }),
+
+    // app-YYYY-MM-DD.log — all levels, 14-day / 20MB rotation
+    new DailyRotateFile({ filename: 'logs/app-%DATE%.log',   maxFiles: '14d' }),
+
+    // error-YYYY-MM-DD.log — errors only, 30-day retention
+    new DailyRotateFile({ filename: 'logs/error-%DATE%.log', level: 'error', maxFiles: '30d' }),
+  ],
+  exceptionHandlers: [ new DailyRotateFile({ filename: 'logs/exceptions-%DATE%.log' }) ],
+  rejectionHandlers: [ new DailyRotateFile({ filename: 'logs/rejections-%DATE%.log' }) ],
+});</code></pre>
+
+  <h2 class="sub" id="lld-sequences">9.13 Sequence Diagrams</h2>
+
+  <h3 class="subsub">9.13.1 Login</h3>
+  <div class="diagram">Client          API Gateway     Node API          Redis           PostgreSQL
+  │                   │               │                 │                  │
+  │  POST /auth/login │               │                 │                  │
+  │  {email,password} │               │                 │                  │
+  │──────────────────►│               │                 │                  │
+  │                   │  rate check   │                 │                  │
+  │                   │──────────────►│                 │                  │
+  │                   │               │  findByEmail    │                  │
+  │                   │               │─────────────────────────────────►  │
+  │                   │               │◄─────────────────────────────────  │
+  │                   │               │  bcrypt.compare()                  │
+  │                   │               │  buildTokenPair()                  │
+  │                   │               │  SET refresh_token:{id}            │
+  │                   │               │─────────────────►│                 │
+  │◄──────────────────────────────────│                 │                  │
+  │  200 {accessToken, refreshToken}  │                 │                  │</div>
+
+  <h3 class="subsub">9.13.2 Token Refresh</h3>
+  <div class="diagram">Client          Node API          Redis
+  │                   │                 │
+  │  POST /auth/refresh │               │
+  │  {refreshToken}   │                 │
+  │──────────────────►│                 │
+  │                   │  jwt.verify(RT, REFRESH_SECRET)
+  │                   │  decode → userId = 42
+  │                   │  GET refresh_token:42
+  │                   │─────────────────►│
+  │                   │◄── storedToken ──│
+  │                   │  stored === presented? ✓
+  │                   │  buildTokenPair()
+  │                   │  SET refresh_token:42 (new RT, old gone)
+  │                   │─────────────────►│
+  │◄──────────────────│                 │
+  │  200 {accessToken, refreshToken}    │</div>
+
+  <h3 class="subsub">9.13.3 OTP Password Reset</h3>
+  <div class="diagram">Client          Node API          Redis              Email (SMTP)
+  │                   │                 │                     │
+  │  POST /forgot-password              │                     │
+  │  {email}          │                 │                     │
+  │──────────────────►│                 │                     │
+  │                   │  generateOTP(6) = "847291"            │
+  │                   │  SET otp:{email} EX 600               │
+  │                   │─────────────────►│                    │
+  │                   │  sendOTPEmail()  │                    │
+  │                   │──────────────────────────────────────►│
+  │◄──────────────────│                 │                     │
+  │  200 {message, email:"h***@x.com"} │                     │
+  │                   │                 │                     │
+  │  POST /verify-otp │                 │                     │
+  │  {email, otp:"847291"}              │                     │
+  │──────────────────►│                 │                     │
+  │                   │  GET otp:{email}│                     │
+  │                   │─────────────────►│                    │
+  │                   │◄── "847291" ────│                     │
+  │                   │  match ✓ → sign resetToken            │
+  │◄──────────────────│                 │                     │
+  │  200 {resetToken} │                 │                     │
+  │                   │                 │                     │
+  │  POST /reset-password               │                     │
+  │  {email,otp,newPassword}            │                     │
+  │──────────────────►│                 │                     │
+  │                   │  verify OTP again                     │
+  │                   │  bcrypt.hash(newPassword, 12)         │
+  │                   │  updatePassword()                     │
+  │                   │  DEL otp:{email}│                     │
+  │                   │─────────────────►│                    │
+  │◄──────────────────│                 │                     │
+  │  200 {message: "Password reset successfully"}             │</div>
+
+  <h3 class="subsub">9.13.4 Logout</h3>
+  <div class="diagram">Client          Node API          Redis
+  │                   │                 │
+  │  POST /auth/logout│                 │
+  │  Authorization: Bearer &lt;AT&gt;        │
+  │──────────────────►│                 │
+  │                   │  authenticate() │
+  │                   │  jwt.verify(AT) │
+  │                   │  decode userId  │
+  │                   │  DEL refresh_token:{userId}
+  │                   │─────────────────►│
+  │◄──────────────────│                 │
+  │  204 No Content   │                 │</div>
+
+  <h2 class="sub" id="lld-response">9.14 Response Shape Contract</h2>
+  <h3 class="subsub">9.14.1 Success</h3>
+  <pre><code>{ "success": true,  "status": 200, "message": "...", "data": { ... }, "timestamp": "..." }</code></pre>
+  <h3 class="subsub">9.14.2 Error</h3>
+  <pre><code>{ "success": false, "status": 4xx, "message": "...", "timestamp": "...", "stack": [...] }</code></pre>
+  <h3 class="subsub">9.14.3 Paginated List</h3>
+  <pre><code>{ "success": true, "status": 200, "data": [...],
+  "pagination": { "page": 1, "limit": 20, "total": 350, "pages": 18 } }</code></pre>
+
+  <h2 class="sub" id="lld-env">9.15 Environment Variables — Full Reference</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Used In</th></tr></thead>
+    <tbody>
+      <tr><td><code>NODE_ENV</code></td><td>Yes</td><td>development</td><td>cluster mode, error verbosity</td></tr>
+      <tr><td><code>WEBSERVER_PORT</code></td><td>No</td><td>5000</td><td>server.js listen port</td></tr>
+      <tr><td><code>WEBSERVER_EXPOSED_PORT</code></td><td>No</td><td>3000</td><td>docker-compose host mapping</td></tr>
+      <tr><td><code>LOG_LEVEL</code></td><td>No</td><td>info</td><td>logger.js</td></tr>
+      <tr><td><code>CORS_ORIGIN</code></td><td>No</td><td>*</td><td>app.js cors() config</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>—</td><td>prisma.config.js migrations</td></tr>
+      <tr><td><code>DBHOST</code></td><td>Yes</td><td>localhost</td><td>database.js pg.Pool</td></tr>
+      <tr><td><code>DBPORT</code></td><td>No</td><td>5432</td><td>database.js pg.Pool</td></tr>
+      <tr><td><code>DBUSERNAME</code></td><td>Yes</td><td>—</td><td>database.js pg.Pool</td></tr>
+      <tr><td><code>DBPASSWORD</code></td><td>Yes</td><td>—</td><td>database.js pg.Pool</td></tr>
+      <tr><td><code>DBNAME</code></td><td>Yes</td><td>hmis_db</td><td>database.js pg.Pool</td></tr>
+      <tr><td><code>JWT_ACCESS_SECRET</code></td><td>Yes</td><td>—</td><td>jwtToken.js sign/verify</td></tr>
+      <tr><td><code>JWT_REFRESH_SECRET</code></td><td>Yes</td><td>—</td><td>jwtToken.js sign/verify</td></tr>
+      <tr><td><code>REDIS_HOST</code></td><td>No</td><td>127.0.0.1</td><td>redis.js</td></tr>
+      <tr><td><code>REDIS_PORT</code></td><td>No</td><td>6379</td><td>redis.js</td></tr>
+      <tr><td><code>REDIS_PASSWORD</code></td><td>No</td><td>—</td><td>redis.js (required in prod)</td></tr>
+      <tr><td><code>REDIS_DB</code></td><td>No</td><td>0</td><td>redis.js</td></tr>
+      <tr><td><code>EMAIL_HOST</code></td><td>No</td><td>—</td><td>email.js SMTP</td></tr>
+      <tr><td><code>EMAIL_PORT</code></td><td>No</td><td>587</td><td>email.js SMTP</td></tr>
+      <tr><td><code>EMAIL_SECURE</code></td><td>No</td><td>false</td><td>email.js (true for port 465)</td></tr>
+      <tr><td><code>EMAIL_USER</code></td><td>No</td><td>—</td><td>email.js SMTP auth</td></tr>
+      <tr><td><code>EMAIL_PASSWORD</code></td><td>No</td><td>—</td><td>email.js SMTP auth</td></tr>
+      <tr><td><code>EMAIL_FROM</code></td><td>No</td><td>—</td><td>email.js from address</td></tr>
+    </tbody>
+  </table>
+
+
+
+  <h2 class="sub" id="lld-constants">9.16 Constants Reference (src/utils/constants.js)</h2>
+  <pre><code>ROLES = {
+  SUPER_ADMIN:  'super_admin',
+  ADMIN:        'admin',
+  DOCTOR:       'doctor',
+  NURSE:        'nurse',
+  PHARMACIST:   'pharmacist',
+  LAB_TECH:     'lab_technician',
+  RECEPTIONIST: 'receptionist',
+  PATIENT:      'patient',
+}
+
+STATUS = {
+  APPOINTMENT: { SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW },
+  IPD:         { ADMITTED, DISCHARGED, TRANSFERRED },
+  BILL:        { PENDING, PARTIAL, PAID, CANCELLED },
+  LAB_ORDER:   { PENDING, IN_PROGRESS, COMPLETED, CANCELLED },
+}
+
+REDIS_KEYS = {
+  REFRESH_TOKEN: (userId) =&gt; `refresh_token:${userId}`,
+  OTP:           (email)  =&gt; `otp:${email}`,
+  BLACKLIST:     (jti)    =&gt; `blacklist:${jti}`,
+}
+
+TOKEN_EXPIRY = {
+  ACCESS:  '15m',  // 900 s
+  REFRESH: '7d',   // 604800 s
+  OTP:     600,    // 10 min (seconds for Redis EX)
+}</code></pre>
+
+  <h2 class="sub" id="lld-auth-detail">9.17 Authentication &amp; Authorization — Route-Level Patterns</h2>
+  <p>Supplements §9.4 with complete usage patterns for the auth middleware across different access-control scenarios.</p>
+
+  <h3 class="subsub">9.17.1 Standard Route Protection Pattern</h3>
+  <pre><code>// src/modules/patients/patients.routes.js
+import { authenticate, authorize, authorizeOwnerOrRoles } from '../../middlewares/auth.middleware.js';
+import { ROLES } from '../../utils/constants.js';
+
+router
+  .get('/',    authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN, ROLES.DOCTOR, ROLES.NURSE, ROLES.RECEPTIONIST), listPatients)
+  .get('/:id', authenticate, authorizeOwnerOrRoles('id', ROLES.ADMIN, ROLES.SUPER_ADMIN, ROLES.DOCTOR, ROLES.NURSE), getPatient)
+  .post('/',   authenticate, authorize(ROLES.ADMIN, ROLES.RECEPTIONIST), validate(createPatientSchema), createPatient)
+  .put('/:id', authenticate, authorize(ROLES.ADMIN, ROLES.RECEPTIONIST), validate(updatePatientSchema), updatePatient)
+  .delete('/:id', authenticate, authorize(ROLES.SUPER_ADMIN), deletePatient);</code></pre>
+
+  <h3 class="subsub">9.17.2 Public Routes — No Auth Required</h3>
+  <table>
+    <thead><tr><th>Route</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /auth/login</code></td><td>Entry point — no token exists yet</td></tr>
+      <tr><td><code>POST /auth/refresh</code></td><td>Token renewal — uses refresh token, not access token</td></tr>
+      <tr><td><code>POST /auth/forgot-password</code></td><td>OTP request — unauthenticated flow</td></tr>
+      <tr><td><code>POST /auth/verify-otp</code></td><td>OTP verification — unauthenticated flow</td></tr>
+      <tr><td><code>POST /auth/reset-password</code></td><td>Password reset — unauthenticated flow</td></tr>
+      <tr><td><code>GET  /api/v1/health</code></td><td>Infrastructure health probe — always public</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">9.17.3 Middleware Execution Order (Per-Route)</h3>
+  <div class="diagram">  authenticate()               → verifies JWT, sets req.user = { id, email, role }
+        │
+  authorize(...roles)          → checks req.user.role ∈ allowedRoles set
+        │
+  authorizeOwnerOrRoles()      → checks req.user.id === req.params[key] OR role in adminRoles
+        │
+  validate(joiSchema)          → strips unknown fields, returns 422 on invalid input
+        │
+  controller(req, res)         → extracts validated data, calls service</div>
+
+  <h2 class="sub" id="lld-encryption-impl">9.18 Request/Response Data Encryption — Implementation</h2>
+
+  <h3 class="subsub">9.18.1 AES-256-GCM Field Encryption Utility</h3>
+  <pre><code>// src/utils/fieldEncryption.js
+import crypto from 'crypto';
+
+const ALGORITHM = 'aes-256-gcm';
+const KEY = Buffer.from(process.env.FIELD_ENCRYPTION_KEY, 'hex'); // 32 bytes
+
+export function encryptField(plainText) {
+  const iv     = crypto.randomBytes(12);   // 96-bit IV (GCM standard)
+  const cipher = crypto.createCipheriv(ALGORITHM, KEY, iv);
+  const encrypted = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()]);
+  const authTag   = cipher.getAuthTag();   // 16-byte authentication tag
+
+  // Packed layout: iv(12) | authTag(16) | ciphertext — base64-encoded
+  return Buffer.concat([iv, authTag, encrypted]).toString('base64');
+}
+
+export function decryptField(encryptedBase64) {
+  const buf      = Buffer.from(encryptedBase64, 'base64');
+  const iv       = buf.subarray(0, 12);
+  const authTag  = buf.subarray(12, 28);
+  const ciphertext = buf.subarray(28);
+
+  const decipher = crypto.createDecipheriv(ALGORITHM, KEY, iv);
+  decipher.setAuthTag(authTag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
+}</code></pre>
+
+  <h3 class="subsub">9.18.2 TLS for PostgreSQL (pg.Pool — production)</h3>
+  <pre><code>// src/config/database.js
+new pg.Pool({
+  ...baseConfig,
+  ssl: NODE_ENV === 'production'
+    ? { rejectUnauthorized: true, ca: fs.readFileSync('./certs/rds-ca.pem') }
+    : false,
+})</code></pre>
+
+  <h3 class="subsub">9.18.3 TLS for Redis (ioredis — production)</h3>
+  <pre><code>// src/config/redis.js
+ioredis({
+  ...baseConfig,
+  port: NODE_ENV === 'production' ? 6380 : 6379,  // 6380 = Redis TLS port
+  tls:  NODE_ENV === 'production' ? {}  : undefined,
+})</code></pre>
+
+  <h3 class="subsub">9.18.4 Response Sanitization — Masking Sensitive Fields</h3>
+  <pre><code>// src/utils/sanitize.js
+export const maskPhone = (phone) =&gt;
+  phone ? phone.slice(0, 2) + '***' + phone.slice(-2) : null;       // "98***45"
+
+export const maskEmail = (email) =&gt; {
+  const [user, domain] = email.split('@');
+  return `${user[0]}***${user.slice(-1)}@${domain}`;                // "h***m@gmail.com"
+};</code></pre>
+
+  <h2 class="sub" id="lld-db-audit">9.19 Logging — Database Audit Log Table</h2>
+  <p>In addition to Winston file logs (§9.12), HMIS persists critical events to a PostgreSQL table for tamper-evident, queryable audit trails. File logs are for observability; the DB audit table is for compliance and forensics.</p>
+
+  <h3 class="subsub">9.19.1 Prisma Model</h3>
+  <pre><code>// prisma/schema.prisma
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  timestamp    DateTime @default(now()) @db.Timestamptz
+  userId       Int?                            // actor (null = anonymous/system)
+  userEmail    String?  @db.VarChar(255)
+  userRole     String?  @db.VarChar(50)
+  action       String   @db.VarChar(100)       // e.g. "PATIENT_CREATE"
+  resourceType String   @db.VarChar(100)       // e.g. "Patient"
+  resourceId   String?  @db.VarChar(100)       // PK of affected record
+  ipAddress    String?  @db.VarChar(45)        // IPv4 or IPv6
+  userAgent    String?  @db.Text
+  status       String   @db.VarChar(20)        // SUCCESS | FAILURE
+  detail       Json?                           // additional context payload
+
+  @@map("audit_logs")
+  @@index([userId])
+  @@index([action])
+  @@index([timestamp])
+  @@index([resourceType, resourceId])
+}</code></pre>
+
+  <h3 class="subsub">9.19.2 Audit Actions Reference</h3>
+  <table>
+    <thead><tr><th>Action Constant</th><th>Triggered When</th></tr></thead>
+    <tbody>
+      <tr><td><code>USER_LOGIN</code></td><td>Successful login</td></tr>
+      <tr><td><code>USER_LOGIN_FAILED</code></td><td>Invalid credentials submitted</td></tr>
+      <tr><td><code>USER_LOGOUT</code></td><td>Explicit logout</td></tr>
+      <tr><td><code>USER_PASSWORD_RESET</code></td><td>Password successfully reset via OTP</td></tr>
+      <tr><td><code>PATIENT_CREATE</code></td><td>New patient record registered</td></tr>
+      <tr><td><code>PATIENT_UPDATE</code></td><td>Patient record modified</td></tr>
+      <tr><td><code>PATIENT_DELETE</code></td><td>Patient record deleted (super_admin only)</td></tr>
+      <tr><td><code>PRESCRIPTION_CREATE</code></td><td>Prescription written by a doctor</td></tr>
+      <tr><td><code>LAB_RESULT_UPDATE</code></td><td>Lab results entered or updated</td></tr>
+      <tr><td><code>BILL_CREATE</code></td><td>New bill generated</td></tr>
+      <tr><td><code>BILL_PAID</code></td><td>Bill payment recorded</td></tr>
+      <tr><td><code>MEDICINE_DISPENSE</code></td><td>Medicine dispensed by pharmacist</td></tr>
+      <tr><td><code>ROLE_CHANGE</code></td><td>User role modified by admin</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">9.19.3 Audit Logger Utility</h3>
+  <pre><code>// src/utils/auditLogger.js
+import { prismaWrite } from '../config/database.js';
+import logger from '../config/logger.js';
+
+export async function auditLog({
+  userId, userEmail, userRole,
+  action, resourceType, resourceId,
+  ipAddress, userAgent,
+  status = 'SUCCESS', detail = null,
+}) {
+  try {
+    await prismaWrite.auditLog.create({
+      data: {
+        userId, userEmail, userRole, action, resourceType,
+        resourceId: resourceId != null ? String(resourceId) : null,
+        ipAddress, userAgent, status, detail,
+      },
+    });
+  } catch (err) {
+    // Audit log failure must never break the main request
+    logger.error('Audit log write failed', { err: err.message, action });
+  }
+}</code></pre>
+
+  <h3 class="subsub">9.19.4 Usage in Service Layer</h3>
+  <pre><code>// src/modules/patients/patients.service.js
+import { auditLog } from '../../utils/auditLogger.js';
+
+export async function createPatient(data, req) {
+  const patient = await patientRepository.create(data);
+
+  await auditLog({
+    userId: req.user.id, userEmail: req.user.email, userRole: req.user.role,
+    action: 'PATIENT_CREATE', resourceType: 'Patient', resourceId: patient.id,
+    ipAddress: req.ip, userAgent: req.headers['user-agent'],
+  });
+
+  return patient;
+}</code></pre>
+
+  <div class="alert alert-info">
+    <strong>Retention Policy</strong>
+    Audit log rows must be retained for a minimum of <strong>7 years</strong> (standard healthcare compliance). Archive rows older than 1 year to a separate archive table or object storage to keep the hot table small and performant.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DEVELOPMENT GUIDE
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="dev-guide">
+  <h1 class="section-title" id="dev">10. Development Guide</h1>
+  <p class="section-subtitle">Practical guides for extending the HMIS API — adding new modules and implementing multi-language support.</p>
+
+  <h2 class="sub" id="dev-new-module">10.1 Adding a New Module</h2>
+  <p>Every HMIS feature lives in its own folder under <code>src/modules/</code>. Each module follows the same five-file structure: router → controller → service → repository + validator. Follow these 8 steps to add a new module end-to-end.</p>
+
+  <h3 class="subsub">10.1.1 Step 1 — Create the Module Folder</h3>
+  <pre><code>src/modules/&lt;module&gt;/
+├── &lt;module&gt;.routes.js       # Express router — mounts middleware chain
+├── &lt;module&gt;.controller.js   # Extracts req.*, calls service, calls sendSuccess()
+├── &lt;module&gt;.service.js      # Business rules; throws ApiError; never touches HTTP
+├── &lt;module&gt;.repository.js   # Prisma queries only — no business logic
+└── &lt;module&gt;.validator.js    # Joi schemas for create / update / query</code></pre>
+
+  <h3 class="subsub">10.1.2 Step 2 — Define the Prisma Model</h3>
+  <pre><code>// prisma/schema.prisma
+model Ward {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  floor     Int
+  capacity  Int
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  @@map("wards")
+}</code></pre>
+  <pre><code>npx prisma migrate dev --name add_ward_module</code></pre>
+
+  <h3 class="subsub">10.1.3 Step 3 — Repository (Prisma queries only)</h3>
+  <pre><code>// src/modules/ward/ward.repository.js
+import { prismaRead, prismaWrite } from '../../config/database.js';
+
+export const findAll  = ()        =&gt; prismaRead.ward.findMany();
+export const findById = (id)      =&gt; prismaRead.ward.findUnique({ where: { id } });
+export const create   = (data)    =&gt; prismaWrite.ward.create({ data });
+export const update   = (id, d)   =&gt; prismaWrite.ward.update({ where: { id }, data: d });
+export const remove   = (id)      =&gt; prismaWrite.ward.delete({ where: { id } });</code></pre>
+
+  <h3 class="subsub">10.1.4 Step 4 — Service (Business Logic)</h3>
+  <pre><code>// src/modules/ward/ward.service.js
+import * as repo from './ward.repository.js';
+import { NotFoundError } from '../../utils/ApiError.js';
+
+export const listWards   = ()           =&gt; repo.findAll();
+export const getWard     = async (id)   =&gt; {
+  const ward = await repo.findById(id);
+  if (!ward) throw new NotFoundError(`Ward ${id} not found`);
+  return ward;
+};
+export const createWard  = (data)       =&gt; repo.create(data);
+export const updateWard  = async (id, d) =&gt; { await getWard(id); return repo.update(id, d); };
+export const deleteWard  = async (id)   =&gt; { await getWard(id); return repo.remove(id); };</code></pre>
+
+  <h3 class="subsub">10.1.5 Step 5 — Controller</h3>
+  <pre><code>// src/modules/ward/ward.controller.js
+import * as svc from './ward.service.js';
+import { sendSuccess } from '../../utils/response.js';
+
+export const listWards  = async (req, res) =&gt; sendSuccess(res, await svc.listWards());
+export const getWard    = async (req, res) =&gt; sendSuccess(res, await svc.getWard(+req.params.id));
+export const createWard = async (req, res) =&gt; sendSuccess(res, await svc.createWard(req.body), 201);
+export const updateWard = async (req, res) =&gt; sendSuccess(res, await svc.updateWard(+req.params.id, req.body));
+export const deleteWard = async (req, res) =&gt; { await svc.deleteWard(+req.params.id); res.status(204).end(); };</code></pre>
+
+  <h3 class="subsub">10.1.6 Step 6 — Validator</h3>
+  <pre><code>// src/modules/ward/ward.validator.js
+import Joi from 'joi';
+
+export const createWardSchema = Joi.object({
+  name:     Joi.string().max(100).required(),
+  floor:    Joi.number().integer().min(0).required(),
+  capacity: Joi.number().integer().min(1).required(),
+});
+
+export const updateWardSchema = createWardSchema.fork(
+  ['name', 'floor', 'capacity'], (f) =&gt; f.optional()
+);</code></pre>
+
+  <h3 class="subsub">10.1.7 Step 7 — Router</h3>
+  <pre><code>// src/modules/ward/ward.routes.js
+import { Router } from 'express';
+import { authenticate, authorize } from '../../middlewares/auth.middleware.js';
+import { validate }               from '../../middlewares/validation.middleware.js';
+import { ROLES }                  from '../../utils/constants.js';
+import * as ctrl                  from './ward.controller.js';
+import { createWardSchema, updateWardSchema } from './ward.validator.js';
+
+const router = Router();
+
+router
+  .get('/',       authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN),                ctrl.listWards)
+  .get('/:id',    authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN),                ctrl.getWard)
+  .post('/',      authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN), validate(createWardSchema), ctrl.createWard)
+  .put('/:id',    authenticate, authorize(ROLES.ADMIN, ROLES.SUPER_ADMIN), validate(updateWardSchema), ctrl.updateWard)
+  .delete('/:id', authenticate, authorize(ROLES.SUPER_ADMIN),                             ctrl.deleteWard);
+
+export default router;</code></pre>
+
+  <h3 class="subsub">10.1.8 Step 8 — Register in Main Router</h3>
+  <pre><code>// src/routes/index.js — add one import and one use() call
+import wardRouter from '../modules/ward/ward.routes.js';
+
+router.use('/wards', wardRouter);</code></pre>
+
+  <h3 class="subsub">10.1.9 New Module Checklist</h3>
+  <ul class="checklist">
+    <li>Prisma model defined and migration run (<code>prisma migrate dev</code>)</li>
+    <li>Repository: uses <code>prismaRead</code> for SELECT, <code>prismaWrite</code> for mutations</li>
+    <li>Service: throws <code>ApiError</code> subclasses; contains no HTTP-level code</li>
+    <li>Controller: calls <code>sendSuccess()</code>; contains no business logic</li>
+    <li>Validator: Joi schema provided for every mutable endpoint</li>
+    <li>Router: <code>authenticate</code> + <code>authorize</code> on every route</li>
+    <li>Router registered in <code>src/routes/index.js</code></li>
+    <li>Swagger JSDoc annotations added to the routes file</li>
+    <li>Audit log calls added in service for all write operations (§9.19)</li>
+  </ul>
+
+  <hr class="divider">
+
+  <h2 class="sub" id="dev-i18n">10.2 Language Support (Hindi ↔ English)</h2>
+  <p>HMIS serves users in Hindi and English. The API returns structured data; language selection applies to user-facing text — display names, category labels, and system messages.</p>
+
+  <h3 class="subsub">10.2.1 Architecture Overview</h3>
+  <table>
+    <thead><tr><th>Layer</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td>Database</td><td>Store translatable strings as parallel columns: <code>name_en</code> / <code>name_hi</code></td></tr>
+      <tr><td>API — request</td><td>Client sends <code>Accept-Language: hi</code> or <code>Accept-Language: en</code> header</td></tr>
+      <tr><td>API — middleware</td><td><code>setLocale()</code> reads the header and sets <code>req.locale = 'hi' | 'en'</code></td></tr>
+      <tr><td>API — service</td><td>Returns the column that matches <code>req.locale</code></td></tr>
+      <tr><td>Error messages</td><td>Centralised locale message map keyed by code</td></tr>
+      <tr><td>Frontend</td><td>UI-string translation via i18next; API provides data, not UI labels</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">10.2.2 Locale Middleware</h3>
+  <pre><code>// src/middlewares/locale.middleware.js
+export function setLocale(req, res, next) {
+  const lang = req.headers['accept-language'] || '';
+  req.locale = lang.startsWith('hi') ? 'hi' : 'en';  // default: English
+  next();
+}</code></pre>
+  <pre><code>// src/app.js — register before routes
+import { setLocale } from './middlewares/locale.middleware.js';
+app.use(setLocale);</code></pre>
+
+  <h3 class="subsub">10.2.3 Bilingual Database Columns Pattern</h3>
+  <pre><code>// prisma/schema.prisma
+model Medicine {
+  id          Int     @id @default(autoincrement())
+  name_en     String  @db.VarChar(200)   // "Paracetamol 500mg"
+  name_hi     String  @db.VarChar(200)   // "पैरासिटामोल 500mg"
+  category_en String? @db.VarChar(100)
+  category_hi String? @db.VarChar(100)
+  price       Decimal @db.Decimal(10, 2)
+  stock       Int
+  // ...
+}</code></pre>
+
+  <h3 class="subsub">10.2.4 Locale-Aware Service Response</h3>
+  <pre><code>// src/modules/pharmacy/medicine.service.js
+export async function getMedicine(id, locale = 'en') {
+  const m = await medicineRepository.findById(id);
+  if (!m) throw new NotFoundError(`Medicine ${id} not found`);
+
+  return {
+    id:       m.id,
+    name:     locale === 'hi' ? m.name_hi     : m.name_en,
+    category: locale === 'hi' ? m.category_hi : m.category_en,
+    price:    m.price,
+    stock:    m.stock,
+  };
+}
+
+// Controller passes req.locale from middleware
+export const getMedicineCtrl = async (req, res) =&gt;
+  sendSuccess(res, await service.getMedicine(+req.params.id, req.locale));</code></pre>
+
+  <h3 class="subsub">10.2.5 Localised System Messages</h3>
+  <pre><code>// src/utils/messages.js
+export const messages = {
+  en: {
+    NOT_FOUND:      'Record not found',
+    UNAUTHORIZED:   'You are not authorised to perform this action',
+    INVALID_OTP:    'The OTP is invalid or has expired',
+    LOGIN_SUCCESS:  'Login successful',
+    PASSWORD_RESET: 'Password reset successfully',
+  },
+  hi: {
+    NOT_FOUND:      'रिकॉर्ड नहीं मिला',
+    UNAUTHORIZED:   'आपको यह कार्य करने का अधिकार नहीं है',
+    INVALID_OTP:    'OTP अमान्य है या समाप्त हो गया है',
+    LOGIN_SUCCESS:  'लॉगिन सफल रहा',
+    PASSWORD_RESET: 'पासवर्ड सफलतापूर्वक रीसेट किया गया',
+  },
+};
+
+export const msg = (key, locale = 'en') =&gt;
+  messages[locale]?.[key] ?? messages.en[key] ?? key;</code></pre>
+
+  <h3 class="subsub">10.2.6 Checklist for Adding a Translatable Field</h3>
+  <ul class="checklist">
+    <li>Add <code>field_en</code> and <code>field_hi</code> columns to the Prisma model</li>
+    <li>Run migration</li>
+    <li>Update Joi validator to require both language values on create</li>
+    <li>Update service to select the correct column based on <code>locale</code></li>
+    <li>Update Swagger JSDoc annotations to document both language fields</li>
+    <li>Update the frontend form to accept input in both languages</li>
+  </ul>
+</div>
+
+<div class="section" id="http-codes">
+  <div style="margin-top: 60px; text-align: center; color: var(--muted); font-size: 12px; border-top: 2px solid var(--border); padding-top: 20px;">
+    <p><strong>HMIS NODE API — Complete Technical Documentation</strong></p>
+    <p>Version 1.0.1 &nbsp;|&nbsp;  CONFIDENTIAL — Internal Use Only</p>
+    <p>For issues or amendments contact the HMIS Development Team.</p>
+  </div>
+</div>
+
+</body>
+</html>

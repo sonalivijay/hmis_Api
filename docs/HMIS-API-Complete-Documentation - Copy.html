@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMIS NODE API — Complete Technical Documentation</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --accent: #2980b9;
+    --success: #27ae60;
+    --warning: #e67e22;
+    --danger: #c0392b;
+    --light: #f4f6f9;
+    --border: #d1d8e0;
+    --text: #2c3e50;
+    --muted: #7f8c8d;
+    --code-bg: #1e2d3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    background: #fff;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    page-break-after: always;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #1a3a5c 0%, #2980b9 100%);
+    color: #fff;
+    text-align: center;
+    padding: 60px;
+  }
+  .cover .logo { font-size: 52px; margin-bottom: 20px; }
+  .cover h1 { font-size: 36px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
+  .cover .subtitle { font-size: 16px; opacity: 0.85; margin-bottom: 40px; }
+  .cover .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px 40px; text-align: left; font-size: 13px;
+    background: rgba(255,255,255,0.12); padding: 24px 36px;
+    border-radius: 8px; min-width: 420px;
+  }
+  .cover .meta-grid span { opacity: 0.75; }
+  .cover .meta-grid strong { font-size: 14px; }
+  .cover .badge {
+    margin-top: 36px; background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 20px; border-radius: 20px; font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TOC ── */
+  .toc { page-break-after: always; padding: 50px 60px; }
+  .toc h2 { font-size: 24px; color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 28px; }
+  .toc ol { counter-reset: toc; list-style: none; }
+  .toc > ol > li { margin-bottom: 10px; }
+  .toc > ol > li > a { font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
+  .toc > ol > li > ol { margin-top: 6px; margin-left: 20px; }
+  .toc > ol > li > ol > li { margin-bottom: 4px; }
+  .toc > ol > li > ol > li > a { font-size: 13px; color: var(--accent); text-decoration: none; }
+  .toc .dot-leader { border-bottom: 1px dotted var(--border); flex: 1; margin: 0 6px 3px; display: inline-block; width: 80px; }
+
+  /* ── Sections ── */
+  .section { padding: 50px 60px; page-break-before: always; }
+  .section:first-of-type { page-break-before: avoid; }
+
+  h1.section-title {
+    font-size: 28px; color: var(--primary);
+    border-left: 5px solid var(--accent);
+    padding-left: 16px; margin-bottom: 8px;
+  }
+  .section-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 32px; }
+
+  h2.sub { font-size: 18px; color: var(--primary); margin: 28px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3.subsub { font-size: 14px; color: var(--accent); margin: 20px 0 8px; font-weight: 600; }
+
+  p { margin-bottom: 12px; }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12.5px; }
+  thead { background: var(--primary); color: #fff; }
+  thead th { padding: 10px 12px; text-align: left; font-weight: 600; letter-spacing: 0.3px; }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:hover { background: #e8f4fd; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg); color: #abb2bf;
+    padding: 16px 20px; border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11.5px; overflow-x: auto; margin-bottom: 16px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  code {
+    background: #eaf2fb; color: #2471a3;
+    padding: 1px 5px; border-radius: 3px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11.5px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── Badges / Pills ── */
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+  }
+  .pill-get { background: #d5f5e3; color: #1e8449; }
+  .pill-post { background: #fef9e7; color: #b7950b; }
+  .pill-put { background: #eaf2fb; color: #1a5276; }
+  .pill-delete { background: #fadbd8; color: #922b21; }
+  .pill-new { background: #d5f5e3; color: #1e8449; border: 1px solid #1e8449; }
+  .pill-security { background: #fdedec; color: #922b21; border: 1px solid #c0392b; }
+
+  /* ── Alert boxes ── */
+  .alert {
+    padding: 14px 18px; border-radius: 6px; margin-bottom: 16px;
+    border-left: 4px solid; font-size: 12.5px;
+  }
+  .alert-info { background: #eaf2fb; border-color: var(--accent); }
+  .alert-warning { background: #fef9e7; border-color: var(--warning); }
+  .alert-danger { background: #fdedec; border-color: var(--danger); }
+  .alert-success { background: #eafaf1; border-color: var(--success); }
+  .alert strong { display: block; margin-bottom: 4px; }
+
+  /* ── JSDoc card ── */
+  .jsdoc {
+    background: #fafbfc; border: 1px solid var(--border);
+    border-radius: 6px; margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .jsdoc-header {
+    background: var(--primary); color: #fff;
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .jsdoc-body { padding: 14px 16px; }
+  .jsdoc-meta {
+    display: grid; grid-template-columns: 140px 1fr;
+    gap: 6px 12px; font-size: 12px; margin-bottom: 12px;
+  }
+  .jsdoc-meta .key { color: var(--muted); font-weight: 600; }
+  .jsdoc-meta .val { color: var(--text); }
+
+  /* ── Changelog table ── */
+  .changelog-table thead { background: #2c3e50; }
+
+  /* ── Diagram / ASCII ── */
+  .diagram {
+    background: #f8f9fa; border: 1px solid var(--border);
+    border-radius: 6px; padding: 20px;
+    font-family: 'Consolas', monospace; font-size: 11.5px;
+    line-height: 1.5; white-space: pre; overflow-x: auto;
+    margin-bottom: 20px;
+  }
+
+  /* ── Section divider ── */
+  .divider { border: none; border-top: 2px solid var(--border); margin: 24px 0; }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0; padding-left: 24px; position: relative; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ── Footer ── */
+  .page-footer {
+    position: running(footer);
+    font-size: 10px; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 6px;
+    display: flex; justify-content: space-between;
+  }
+
+  @page {
+    margin: 20mm 18mm;
+    @bottom-center { content: element(footer); }
+  }
+
+  @media print {
+    .section { page-break-before: always; padding: 30px 0; }
+    .cover { height: auto; min-height: 90vh; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COVER PAGE
+════════════════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="logo">🏥</div>
+  <h1>HMIS NODE API</h1>
+  <div class="subtitle">Hospital Management Information System — Complete Technical Documentation</div>
+
+  <div class="meta-grid">
+    <span>Version</span>          <strong>v1.0.0</strong>
+    <span>Document Date</span>    <strong>19 June 2026</strong>
+    <span>Author</span>           <strong>HMIS Development Team</strong>
+    <span>Status</span>           <strong>Active / Production</strong>
+    <span>Base URL</span>         <strong>/api/v1</strong>
+    <span>Confidentiality</span>  <strong>Internal Use Only</strong>
+  </div>
+
+  <div class="badge">CONFIDENTIAL — NOT FOR PUBLIC DISTRIBUTION</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+════════════════════════════════════════════════════════════════════ -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#changelog">Changelog</a></li>
+    <li><a href="#architecture">System Architecture</a>
+      <ol>
+        <li><a href="#overview">Overview &amp; Diagram</a></li>
+        <li><a href="#request-lifecycle">Request Lifecycle</a></li>
+        <li><a href="#module-structure">Module Structure</a></li>
+        <li><a href="#process-model">Process Model</a></li>
+      </ol>
+    </li>
+    <li><a href="#authentication">Authentication &amp; Authorization</a>
+      <ol>
+        <li><a href="#token-types">Token Types</a></li>
+        <li><a href="#auth-flows">Auth Flows</a></li>
+        <li><a href="#rbac">Role-Based Access Control</a></li>
+        <li><a href="#password-expiry">Password Expiry Policy (45 Days)</a></li>
+        <li><a href="#session-timeout">Session Idle Timeout (5 Min)</a></li>
+      </ol>
+    </li>
+    <li><a href="#security">Security</a>
+      <ol>
+        <li><a href="#defense-layers">Defense Layers</a></li>
+        <li><a href="#data-encryption">Data Encryption</a></li>
+        <li><a href="#security-checklist">Production Checklist</a></li>
+      </ol>
+    </li>
+    <li><a href="#api-reference">API Reference</a>
+      <ol>
+        <li><a href="#api-health">Health</a></li>
+        <li><a href="#api-auth">Auth</a></li>
+        <li><a href="#api-users">Users</a></li>
+        <li><a href="#api-patients">Patients</a></li>
+        <li><a href="#api-doctors">Doctors</a></li>
+        <li><a href="#api-appointments">Appointments</a></li>
+        <li><a href="#api-opd">OPD</a></li>
+        <li><a href="#api-ipd">IPD</a></li>
+        <li><a href="#api-billing">Billing</a></li>
+        <li><a href="#api-pharmacy">Pharmacy</a></li>
+        <li><a href="#api-laboratory">Laboratory</a></li>
+        <li><a href="#api-reports">Reports</a></li>
+      </ol>
+    </li>
+    <li><a href="#database">Database Schema</a></li>
+    <li><a href="#logging">Logging (Database Log Table)</a></li>
+    <li><a href="#deployment">Deployment</a></li>
+    <li><a href="#development">Development Guide</a></li>
+    <li><a href="#http-codes">HTTP Status Codes</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     1. CHANGELOG
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="changelog">
+  <h1 class="section-title">1. Changelog</h1>
+  <p class="section-subtitle">All notable changes to HMIS API are recorded in the table below. Each entry tracks the version, change type, description, and responsible author.</p>
+
+  <div class="alert alert-info">
+    <strong>Note on Log Storage</strong>
+    Changelogs are maintained as a structured database table (<code>public.system_changelogs</code>) rather than flat files. This enables querying, filtering, and audit trail enforcement directly from the application.
+  </div>
+
+  <h2 class="sub">Database Changelog Table DDL</h2>
+  <pre><code>CREATE TABLE public.system_changelogs (
+  id            SERIAL PRIMARY KEY,
+  version       VARCHAR(20)   NOT NULL,
+  change_type   VARCHAR(30)   NOT NULL,  -- FEATURE | BUGFIX | SECURITY | BREAKING | DEPRECATION
+  module        VARCHAR(50),
+  description   TEXT          NOT NULL,
+  jira_ticket   VARCHAR(30),
+  author_name   VARCHAR(120)  NOT NULL,
+  author_email  VARCHAR(150),
+  reviewed_by   VARCHAR(120),
+  change_date   DATE          NOT NULL DEFAULT CURRENT_DATE,
+  created_at    TIMESTAMPTZ   DEFAULT now()
+);</code></pre>
+
+  <h2 class="sub">Current Change Log</h2>
+  <table class="changelog-table">
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Module</th>
+        <th>Description</th>
+        <th>Author</th>
+        <th>Reviewed By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>v1.0.0</strong></td>
+        <td>2026-06-19</td>
+        <td><span class="pill pill-new">FEATURE</span></td>
+        <td>All</td>
+        <td>Initial release — Auth, Users, Patients, Doctors, Appointments, OPD, IPD, Billing, Pharmacy, Laboratory, Reports modules</td>
+        <td>HMIS Dev Team</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><strong>v1.0.1</strong></td>
+        <td>2026-06-19</td>
+        <td><span class="pill pill-security">SECURITY</span></td>
+        <td>Auth</td>
+        <td>Password auto-expiry enforced at 45 days; idle session timeout set to 5 minutes; all request bodies encrypted with AES-256-GCM (full payload encryption, not field-level only)</td>
+        <td>HMIS Dev Team</td>
+        <td>Security Lead</td>
+      </tr>
+      <tr>
+        <td><strong>v1.0.1</strong></td>
+        <td>2026-06-19</td>
+        <td><span class="pill pill-new">FEATURE</span></td>
+        <td>Logging</td>
+        <td>Replaced file-based log transport with database log table (<code>public.api_logs</code>); structured log queries now available</td>
+        <td>HMIS Dev Team</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     2. ARCHITECTURE
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="architecture">
+  <h1 class="section-title">2. System Architecture</h1>
+  <p class="section-subtitle">HMIS API is a layered, modular REST API built on Node.js + Express 5, PostgreSQL, and Redis.</p>
+
+  <h2 class="sub" id="overview">2.1 System Diagram</h2>
+  <div class="diagram">┌─────────────────────────────────────────────────────────┐
+│                        Clients                          │
+│              (Web App / Third-party)           │
+└────────────────────────┬────────────────────────────────┘
+                         │ HTTPS
+┌────────────────────────▼────────────────────────────────┐
+│                    Reverse Proxy                        │
+│                 (Nginx / Load Balancer)                 │
+└────────────────────────┬────────────────────────────────┘
+                         │
+┌────────────────────────▼────────────────────────────────┐
+│                   Node.js Cluster                       │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐             │
+│  │ Worker 1 │  │ Worker 2 │  │ Worker N │  (1 / CPU)  │
+│  │ Express 5│  │ Express 5│  │ Express 5│             │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘             │
+└───────┼─────────────┼─────────────┼────────────────────┘
+        │             │             │
+   ┌────▼─────────────▼─────────────▼────┐
+   │              Shared State           │
+   │  ┌─────────────────────────────┐    │
+   │  │        PostgreSQL           │    │
+   │  │  ┌─────────────────────┐    │    │
+   │  │  │  Write DB (Primary) │    │    │
+   │  │  │  INSERT/UPDATE/DEL  │    │    │
+   │  │  └─────────────────────┘    │    │
+   │  │  ┌─────────────────────┐    │    │
+   │  │  │  Read DB (Replica)  │    │    │
+   │  │  │  SELECT queries     │    │    │
+   │  │  └─────────────────────┘    │    │
+   │  └─────────────────────────────┘    │
+   │  ┌─────────────┐                    │
+   │  │    Redis    │  (tokens, OTP,     │
+   │  │             │   sessions)        │
+   │  └─────────────┘                    │
+   └─────────────────────────────────────┘</div>
+
+  <h2 class="sub" id="request-lifecycle">2.2 Request Lifecycle</h2>
+  <div class="diagram">Incoming Request
+      │
+      ▼
+┌─────────────┐
+│   Helmet    │  Sets security HTTP headers
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│     HPP     │  Prevents HTTP Parameter Pollution
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│    CORS     │  Validates Origin header
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│ Rate Limiter│  Global: 100 req/15min | Auth: 10 req/15min
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│ Body Parser │  JSON + urlencoded (10 MB limit)
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│   Request   │  Logs to DB log table (public.api_logs)
+│   Logger    │
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│   Router    │  /api/v1/{resource}
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│ authenticate│  Verifies JWT + checks session idle timeout
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│  authorize  │  RBAC — checks req.user.role
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│  validate   │  Joi schema validation on body/params/query
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│ Controller  │  Extracts input, calls service, sends response
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│   Service   │  Business logic, orchestrates repository calls
+└──────┬──────┘
+       │
+┌──────▼──────┐
+│ Repository  │  Prisma queries — only layer touching the DB
+└──────┬──────┘
+       │
+       ├─── Write (INSERT/UPDATE/DELETE) ──► PostgreSQL Primary (Write DB)
+       │
+       └─── Read  (SELECT)              ──► PostgreSQL Replica (Read DB)
+       │
+       ▼
+  Response (JSON — sensitive fields AES-256 encrypted)
+       │
+┌──────▼──────┐
+│   Error     │  Catches ApiError and unhandled errors
+│   Handler   │
+└─────────────┘</div>
+
+  <h2 class="sub" id="module-structure">2.3 Module Structure</h2>
+  <p>Every domain module follows the same file layout:</p>
+  <pre><code>src/modules/{name}/
+├── {name}.route.js       # Express router — HTTP verbs + middleware chain
+├── {name}.controller.js  # Thin: extracts req data, calls service, sends response
+├── {name}.service.js     # Business logic — enforces rules, orchestrates repos
+├── {name}.repository.js  # Database access — all Prisma calls live here
+└── {name}.validator.js   # Joi schemas for all request shapes</code></pre>
+
+  <table>
+    <thead><tr><th>Layer</th><th>Responsibility</th><th>May contain business logic?</th></tr></thead>
+    <tbody>
+      <tr><td>Route</td><td>Wire URL + middleware chain</td><td>No</td></tr>
+      <tr><td>Controller</td><td>Parse request → call service → send response</td><td>No</td></tr>
+      <tr><td>Service</td><td>Enforce business rules</td><td>Yes — business logic only</td></tr>
+      <tr><td>Repository</td><td>Database queries via Prisma</td><td>No</td></tr>
+      <tr><td>Validator</td><td>Input contract enforcement via Joi</td><td>No</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">2.4 Modules</h2>
+  <table>
+    <thead><tr><th>Module</th><th>Path</th><th>Domain</th></tr></thead>
+    <tbody>
+      <tr><td>Auth</td><td><code>src/modules/auth/</code></td><td>Login, registration, tokens, OTP, password expiry</td></tr>
+      <tr><td>Users</td><td><code>src/modules/users/</code></td><td>User CRUD and role management</td></tr>
+      <tr><td>Patients</td><td><code>src/modules/patients/</code></td><td>Patient registration and profiles</td></tr>
+      <tr><td>Doctors</td><td><code>src/modules/doctors/</code></td><td>Doctor profiles linked to users</td></tr>
+      <tr><td>Appointments</td><td><code>src/modules/appointments/</code></td><td>Scheduling (OPD, IPD, Emergency)</td></tr>
+      <tr><td>OPD</td><td><code>src/modules/opd/</code></td><td>Outpatient visit records</td></tr>
+      <tr><td>IPD</td><td><code>src/modules/ipd/</code></td><td>Inpatient admissions, bed/ward</td></tr>
+      <tr><td>Billing</td><td><code>src/modules/billing/</code></td><td>Bills, items, payment tracking</td></tr>
+      <tr><td>Pharmacy</td><td><code>src/modules/pharmacy/</code></td><td>Medicine stock, dispensation</td></tr>
+      <tr><td>Laboratory</td><td><code>src/modules/laboratory/</code></td><td>Lab tests, orders, results</td></tr>
+      <tr><td>Reports</td><td><code>src/modules/reports/</code></td><td>Cross-module aggregated reports</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub" id="process-model">2.5 Process Model</h2>
+  <p><code>src/server.js</code> uses the Node.js built-in <code>cluster</code> module.</p>
+  <table>
+    <thead><tr><th>Environment</th><th>Mode</th><th>Workers</th></tr></thead>
+    <tbody>
+      <tr><td>production</td><td>Cluster</td><td>1 per CPU core</td></tr>
+      <tr><td>development</td><td>Single process</td><td>1</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Worker recovery:</strong> The primary process detects <code>exit</code> events and forks a replacement automatically.<br>
+  <strong>Graceful shutdown:</strong> Each worker listens for <code>SIGTERM</code>/<code>SIGINT</code>, closes the HTTP server, then calls <code>prisma.$disconnect()</code> before exiting. A 10-second hard-kill timeout ensures termination.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     3. AUTHENTICATION
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="authentication">
+  <h1 class="section-title">3. Authentication &amp; Authorization</h1>
+  <p class="section-subtitle">Dual-token JWT strategy with short-lived access tokens and Redis-backed refresh tokens.</p>
+
+  <h2 class="sub" id="token-types">3.1 Token Types</h2>
+  <table>
+    <thead><tr><th>Token</th><th>Secret</th><th>Expiry</th><th>Storage</th></tr></thead>
+    <tbody>
+      <tr><td>Access token</td><td><code>JWT_ACCESS_SECRET</code></td><td>15 minutes</td><td>Client memory / Authorization header</td></tr>
+      <tr><td>Refresh token</td><td><code>JWT_REFRESH_SECRET</code></td><td>7 days</td><td>Redis <code>refresh_token:{userId}</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">Access Token Payload</h3>
+  <pre><code>{
+  "id": 42,
+  "email": "doctor@hospital.com",
+  "role": "doctor",
+  "iat": 1750000000,
+  "exp": 1750000900
+}</code></pre>
+
+  <h2 class="sub" id="auth-flows">3.2 Authentication Flows</h2>
+
+  <h3 class="subsub">Login Flow</h3>
+  <div class="diagram">Client                    Server                    Redis
+  │                          │                          │
+  │  POST /auth/login         │                          │
+  │  { email, password }      │                          │
+  │─────────────────────────►│                          │
+  │                          │  check password expiry   │
+  │                          │  bcrypt.compare()        │
+  │                          │  buildTokenPair(user)    │
+  │                          │──── SET refresh_token ──►│
+  │◄─────────────────────────│                          │
+  │  { accessToken,          │                          │
+  │    refreshToken,         │                          │
+  │    expiresIn: "15m" }    │                          │</div>
+
+  <h3 class="subsub">Token Refresh Flow</h3>
+  <div class="diagram">Client                    Server                    Redis
+  │                          │                          │
+  │  POST /auth/refresh       │                          │
+  │  { refreshToken }         │                          │
+  │─────────────────────────►│                          │
+  │                          │──── GET refresh_token ──►│
+  │                          │◄─── stored token ────────│
+  │                          │  stored === presented? ✓  │
+  │                          │  rotate: new token pair  │
+  │                          │──── SET new token ───────►│
+  │◄─────────────────────────│                          │
+  │  { accessToken,          │                          │
+  │    refreshToken (new) }  │                          │</div>
+
+  <h3 class="subsub">Logout Flow</h3>
+  <div class="diagram">Client                    Server                    Redis
+  │                          │                          │
+  │  POST /auth/logout        │                          │
+  │  Authorization: Bearer    │                          │
+  │─────────────────────────►│                          │
+  │                          │──── DEL refresh_token ──►│
+  │◄─────────────────────────│                          │
+  │  204 No Content           │                          │</div>
+
+  <h2 class="sub" id="rbac">3.3 Role-Based Access Control</h2>
+  <table>
+    <thead><tr><th>Abbreviation</th><th>Role</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>SA</td><td><code>super_admin</code></td><td>Administrative</td></tr>
+      <tr><td>A</td><td><code>admin</code></td><td>Administrative</td></tr>
+      <tr><td>D</td><td><code>doctor</code></td><td>Clinical</td></tr>
+      <tr><td>N</td><td><code>nurse</code></td><td>Clinical</td></tr>
+      <tr><td>PH</td><td><code>pharmacist</code></td><td>Operational</td></tr>
+      <tr><td>LT</td><td><code>lab_technician</code></td><td>Operational</td></tr>
+      <tr><td>R</td><td><code>receptionist</code></td><td>Operational</td></tr>
+      <tr><td>P</td><td><code>patient</code></td><td>Self-service</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ──────── PASSWORD EXPIRY ──────── -->
+  <h2 class="sub" id="password-expiry">3.4 Password Auto-Expiry Policy (45 Days) <span class="pill pill-new">NEW</span></h2>
+
+  <div class="alert alert-warning">
+    <strong>Security Policy — Password Expiry</strong>
+    All user passwords expire automatically after <strong>45 days</strong> from the date they were last set. Upon expiry, the user must reset their password before they can access the system. This is enforced at the login middleware layer.
+  </div>
+
+  <h3 class="subsub">Database Column</h3>
+  <p>The <code>auth.users</code> table requires a <code>password_changed_at</code> column:</p>
+  <pre><code>-- Migration: add password expiry tracking
+ALTER TABLE auth.users
+  ADD COLUMN password_changed_at TIMESTAMPTZ DEFAULT now();</code></pre>
+
+  <h3 class="subsub">Enforcement Logic (auth.service.js)</h3>
+  <pre><code>/**
+ * @function checkPasswordExpiry
+ * @description Checks if the user's password has expired (> 45 days since last change).
+ * @author HMIS Dev Team
+ * @created 2026-06-19
+ * @modified — —
+ *
+ * @param {Date} passwordChangedAt - Timestamp of the last password change
+ * @throws {PasswordExpiredError} 403 if the password is older than PASSWORD_EXPIRY_DAYS
+ */
+const PASSWORD_EXPIRY_DAYS = 45;
+
+export function checkPasswordExpiry(passwordChangedAt) {
+  const daysSinceChange = Math.floor(
+    (Date.now() - new Date(passwordChangedAt).getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (daysSinceChange >= PASSWORD_EXPIRY_DAYS) {
+    throw new PasswordExpiredError(
+      `Password expired. Please reset your password. (${daysSinceChange} days since last change)`
+    );
+  }
+}</code></pre>
+
+  <h3 class="subsub">Login Integration</h3>
+  <pre><code>// Inside auth.service.js → login()
+const user = await authRepository.findByEmail(email);
+await bcrypt.compare(password, user.password);
+checkPasswordExpiry(user.passwordChangedAt);  // throws 403 if expired
+const tokens = buildTokenPair(user);
+return tokens;</code></pre>
+
+  <h3 class="subsub">Password Expiry Error Response</h3>
+  <pre><code>{
+  "success": false,
+  "status": 403,
+  "message": "Password expired. Please reset your password.",
+  "code": "PASSWORD_EXPIRED",
+  "timestamp": "2026-06-19T10:00:00.000Z"
+}</code></pre>
+
+  <h3 class="subsub">Update <code>passwordChangedAt</code> on Every Password Change</h3>
+  <pre><code>// In changePassword(), resetPassword() service methods
+await authRepository.updatePassword(userId, {
+  password: await hashPassword(newPassword),
+  passwordChangedAt: new Date(),   // ← reset the 45-day clock
+});</code></pre>
+
+  <!-- ──────── SESSION TIMEOUT ──────── -->
+  <h2 class="sub" id="session-timeout">3.5 Idle Session Timeout (5 Minutes) <span class="pill pill-new">NEW</span></h2>
+
+  <div class="alert alert-warning">
+    <strong>Security Policy — Idle Timeout</strong>
+    If a user makes no API call for <strong>5 consecutive minutes</strong>, their session is considered idle. The next request returns <code>401 SESSION_IDLE_EXPIRED</code>, forcing re-login. This is tracked server-side using a Redis sliding-window key.
+  </div>
+
+  <h3 class="subsub">How It Works</h3>
+  <p>On every authenticated request the server:</p>
+  <ol style="margin-left:20px; margin-bottom:12px;">
+    <li>Reads the Redis key <code>session_active:{userId}</code>.</li>
+    <li>If the key does not exist → the session has been idle for &gt; 5 min → returns <code>401 SESSION_IDLE_EXPIRED</code>.</li>
+    <li>If the key exists → resets its TTL to 300 seconds (5 min).</li>
+  </ol>
+
+  <h3 class="subsub">Redis Key Schema</h3>
+  <pre><code>Key:   session_active:{userId}
+Value: "1"
+TTL:   300 seconds (5 minutes, sliding)</code></pre>
+
+  <h3 class="subsub">Middleware Implementation (auth.middleware.js)</h3>
+  <pre><code>/**
+ * @function checkIdleSession
+ * @description Enforces a 5-minute idle session timeout via Redis sliding TTL.
+ * @author HMIS Dev Team
+ * @created 2026-06-19
+ * @modified — —
+ *
+ * @param {Request} req - Express request with req.user populated by authenticate()
+ * @param {Response} res
+ * @param {NextFunction} next
+ * @throws {UnauthorizedError} 401 SESSION_IDLE_EXPIRED if idle > 5 minutes
+ */
+const SESSION_IDLE_SECONDS = 300; // 5 minutes
+
+export async function checkIdleSession(req, res, next) {
+  const userId = req.user.id;
+  const key = `session_active:${userId}`;
+  const exists = await redis.exists(key);
+
+  if (!exists) {
+    return next(new UnauthorizedError('Session expired due to inactivity. Please log in again.'));
+  }
+
+  await redis.expire(key, SESSION_IDLE_SECONDS); // slide the window
+  next();
+}
+
+// Called on SET in buildTokenPair / login:
+export async function initSessionActivity(userId) {
+  await redis.set(`session_active:${userId}`, '1', 'EX', SESSION_IDLE_SECONDS);
+}</code></pre>
+
+  <h3 class="subsub">Session Idle Expiry Error Response</h3>
+  <pre><code>{
+  "success": false,
+  "status": 401,
+  "message": "Session expired due to inactivity. Please log in again.",
+  "code": "SESSION_IDLE_EXPIRED",
+  "timestamp": "2026-06-19T10:05:00.000Z"
+}</code></pre>
+
+  <h3 class="subsub">Route Middleware Order</h3>
+  <pre><code>// Protected route middleware chain
+router.use(authenticate);        // 1. Verify JWT signature
+router.use(checkIdleSession);    // 2. Verify session is not idle
+router.use(authorize(...roles)); // 3. Check role permissions</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     4. SECURITY
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="security">
+  <h1 class="section-title">4. Security</h1>
+  <p class="section-subtitle">Defense-in-depth — multiple independent controls, no single point of trust.</p>
+
+  <h2 class="sub" id="defense-layers">4.1 Defense Layers</h2>
+  <table>
+    <thead><tr><th>#</th><th>Layer</th><th>Mechanism</th><th>Protects Against</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Helmet</td><td>HTTP response headers</td><td>XSS, clickjacking, MIME sniffing, HSTS</td></tr>
+      <tr><td>2</td><td>HPP</td><td>Duplicate parameter stripping</td><td>Parameter pollution attacks</td></tr>
+      <tr><td>3</td><td>CORS</td><td>Origin whitelist</td><td>Cross-site request forgery</td></tr>
+      <tr><td>4</td><td>Rate Limiter</td><td>Global 100/15min · Auth 10/15min</td><td>Brute-force, DoS</td></tr>
+      <tr><td>5</td><td>Body Size Cap</td><td>10 MB limit</td><td>Memory exhaustion</td></tr>
+      <tr><td>6</td><td>JWT Auth</td><td>HS256 signed tokens</td><td>Impersonation, unauthorized access</td></tr>
+      <tr><td>7</td><td>RBAC</td><td>Role enforcement per endpoint</td><td>Privilege escalation</td></tr>
+      <tr><td>8</td><td>Joi Validation</td><td>Schema-level input sanitization</td><td>Injection, malformed input</td></tr>
+      <tr><td>9</td><td>bcrypt (12 rounds)</td><td>Password hashing</td><td>Offline brute-force after DB leak</td></tr>
+      <tr><td>10</td><td>OTP (crypto.randomInt)</td><td>CSPRNG, 10-min Redis TTL</td><td>Predictable OTP, replay attacks</td></tr>
+      <tr><td>11</td><td>Password Expiry</td><td>45-day forced rotation</td><td>Credential reuse over time</td></tr>
+      <tr><td>12</td><td>Idle Timeout</td><td>5-min Redis sliding window</td><td>Unattended session hijacking</td></tr>
+      <tr><td>13</td><td>Request Body Encryption</td><td>AES-256-GCM on entire request payload</td><td>Payload interception in transit</td></tr>
+      <tr><td>14</td><td>Data Encryption at Rest</td><td>AES-256-GCM on sensitive PII/PHI fields</td><td>Data exposure via DB leak</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ──────── DATA ENCRYPTION ──────── -->
+  <h2 class="sub" id="data-encryption">4.2 Request/Response Data Encryption <span class="pill pill-new">NEW</span></h2>
+
+  <div class="alert alert-danger">
+    <strong>Policy — Encrypted Request Bodies</strong>
+    All API request bodies must be sent in AES-256-GCM encrypted format. The client encrypts the entire JSON payload before sending; the server decrypts it in a middleware layer before validation and processing. Unencrypted request bodies are rejected with <code>400 INVALID_PAYLOAD</code>. The encryption key is derived from <code>DATA_ENCRYPTION_KEY</code> (env variable, minimum 32 bytes hex), shared with the client via a secure key-exchange process.
+  </div>
+
+  <h3 class="subsub">Request Body Encryption Flow</h3>
+  <div class="diagram">Client                              Server
+  │                                    │
+  │  Prepare JSON payload              │
+  │  { "email": "...", "phone": "..." }│
+  │  ↓ encrypt(JSON.stringify(body))   │
+  │  { "data": "iv:tag:ciphertext" }   │
+  │─────────────────────────────────► │
+  │                                    │  middleware: decrypt req.body.data
+  │                                    │  → parse JSON → req.body = plaintext
+  │                                    │  → Joi validation
+  │                                    │  → controller / service
+  │◄──────────────────────────────────│
+  │  { "success": true, "data": {...} }│</div>
+
+  <div class="alert alert-danger">
+    <strong>Policy — Encrypted Sensitive Fields at Rest</strong>
+    In addition to request-body encryption, sensitive personal and clinical data (patient contact details, diagnosis, prescriptions) are encrypted using AES-256-GCM before storage and decrypted only when returned to an authorized caller.
+  </div>
+
+  <h3 class="subsub">Encryption Utility (src/utils/encryption.js)</h3>
+  <pre><code>/**
+ * @module encryption
+ * @description AES-256-GCM symmetric encryption for sensitive data fields.
+ * @author HMIS Dev Team
+ * @created 2026-06-19
+ * @modified — —
+ */
+
+import crypto from 'node:crypto';
+
+const ALGORITHM  = 'aes-256-gcm';
+const KEY_BYTES  = 32; // 256 bits
+const IV_BYTES   = 12; // 96-bit IV recommended for GCM
+
+const KEY = Buffer.from(process.env.DATA_ENCRYPTION_KEY, 'hex');
+
+/**
+ * @function encrypt
+ * @description Encrypts a plaintext string with AES-256-GCM.
+ * @param {string} plaintext - Data to encrypt
+ * @returns {string} Base64-encoded payload: iv:authTag:ciphertext
+ */
+export function encrypt(plaintext) {
+  const iv     = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv(ALGORITHM, KEY, iv);
+  const enc    = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  const tag    = cipher.getAuthTag();
+  return [iv.toString('base64'), tag.toString('base64'), enc.toString('base64')].join(':');
+}
+
+/**
+ * @function decrypt
+ * @description Decrypts an AES-256-GCM encrypted payload.
+ * @param {string} payload - Base64-encoded iv:authTag:ciphertext
+ * @returns {string} Decrypted plaintext
+ */
+export function decrypt(payload) {
+  const [ivB64, tagB64, dataB64] = payload.split(':');
+  const decipher = crypto.createDecipheriv(ALGORITHM, KEY, Buffer.from(ivB64, 'base64'));
+  decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
+  const dec = Buffer.concat([decipher.update(Buffer.from(dataB64, 'base64')), decipher.final()]);
+  return dec.toString('utf8');
+}</code></pre>
+
+  <h3 class="subsub">Fields Encrypted at Rest</h3>
+  <table>
+    <thead><tr><th>Table</th><th>Field</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>public.patients</code></td><td><code>phone</code>, <code>email</code>, <code>address</code></td><td>PII — personal contact</td></tr>
+      <tr><td><code>public.opd_visits</code></td><td><code>chief_complaint</code>, <code>diagnosis</code>, <code>prescription</code></td><td>PHI — medical records</td></tr>
+      <tr><td><code>public.ipd_admissions</code></td><td><code>diagnosis</code></td><td>PHI — medical records</td></tr>
+      <tr><td><code>public.lab_orders</code></td><td><code>result</code></td><td>PHI — lab results</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">Usage in Repository Layer</h3>
+  <pre><code>import { encrypt, decrypt } from '../../utils/encryption.js';
+
+// Before writing to DB:
+const data = {
+  phone:   encrypt(dto.phone),
+  email:   encrypt(dto.email),
+  address: encrypt(dto.address),
+};
+
+// After reading from DB:
+return {
+  ...patient,
+  phone:   patient.phone   ? decrypt(patient.phone)   : null,
+  email:   patient.email   ? decrypt(patient.email)   : null,
+  address: patient.address ? decrypt(patient.address) : null,
+};</code></pre>
+
+  <h2 class="sub" id="security-checklist">4.3 Production Security Checklist</h2>
+  <ul class="checklist">
+    <li><code>NODE_ENV=production</code> is set</li>
+    <li><code>JWT_ACCESS_SECRET</code> and <code>JWT_REFRESH_SECRET</code> are ≥ 64 random characters</li>
+    <li><code>DATA_ENCRYPTION_KEY</code> is a 32-byte (64 hex chars) random value, stored in a secrets manager</li>
+    <li><code>CORS_ORIGIN</code> set to exact allowed origins (not <code>*</code>)</li>
+    <li>PostgreSQL and Redis are not publicly accessible</li>
+    <li><code>DATABASE_URL</code> (Write DB) uses a dedicated user with INSERT/UPDATE/DELETE privileges only</li>
+    <li><code>DATABASE_READ_URL</code> (Read DB) uses a dedicated read-only user with SELECT privileges only</li>
+    <li>Redis is password-protected (<code>REDIS_PASSWORD</code>)</li>
+    <li>HTTPS terminated at reverse proxy (Nginx / load balancer)</li>
+    <li>Log table (<code>public.api_logs</code>) write-only for application user</li>
+    <li>Password expiry (45 days) middleware applied on all auth routes</li>
+    <li>Idle session timeout (5 min) middleware applied on all protected routes</li>
+    <li>SMTP uses application-specific password, not personal account</li>
+    <li>Rate limit values reviewed for expected traffic profile</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     5. API REFERENCE
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="api-reference">
+  <h1 class="section-title">5. API Reference</h1>
+  <p class="section-subtitle">Base URL: <code>/api/v1</code> &nbsp;|&nbsp; All protected endpoints require <code>Authorization: Bearer &lt;accessToken&gt;</code></p>
+
+  <h2 class="sub">5.0 Conventions</h2>
+
+  <div class="alert alert-danger">
+    <strong>Request Body Format — Encrypted Payload Required</strong>
+    All request bodies must be AES-256-GCM encrypted by the client before sending. Wrap the encrypted payload as:
+    <code>{ "data": "&lt;iv:authTag:ciphertext&gt;" }</code>.
+    The server decrypts and parses the payload in middleware before it reaches the controller. Sending a plain-text body will result in <code>400 INVALID_PAYLOAD</code>.
+  </div>
+
+  <h3 class="subsub">Standard Success Response</h3>
+  <pre><code>{ "success": true, "status": 200, "message": "Success", "data": {...}, "timestamp": "2026-06-19T10:00:00.000Z" }</code></pre>
+
+  <h3 class="subsub">Paginated Response</h3>
+  <pre><code>{
+  "success": true, "status": 200, "message": "Success",
+  "data": [...],
+  "pagination": { "total": 150, "page": 1, "limit": 20, "totalPages": 8 },
+  "timestamp": "2026-06-19T10:00:00.000Z"
+}</code></pre>
+
+  <h3 class="subsub">Error Response</h3>
+  <pre><code>{ "success": false, "status": 422, "message": "Validation error message", "timestamp": "2026-06-19T10:00:00.000Z" }</code></pre>
+
+  <h3 class="subsub">JSDoc Format Used in This Document</h3>
+  <p>Every endpoint block below includes the following metadata fields for traceability:</p>
+  <table>
+    <thead><tr><th>Field</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>@author</code></td><td>Original author of the endpoint/function</td></tr>
+      <tr><td><code>@created</code></td><td>Date the endpoint was first implemented</td></tr>
+      <tr><td><code>@modifiedBy</code></td><td>Name of the last person who changed the endpoint</td></tr>
+      <tr><td><code>@modifiedDate</code></td><td>Date of the last modification</td></tr>
+      <tr><td><code>@deleted</code></td><td>What the endpoint does</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- HEALTH -->
+  <h2 class="sub" id="api-health">5.1 Health</h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header">
+      <span class="pill pill-get">GET</span>
+      <span>/api/v1/health</span>
+    </div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Returns server health status, uptime, and timestamp. No authentication required.</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <p><strong>Response 200:</strong></p>
+      <pre><code>{ "status": "ok", "uptime": 1234.56, "timestamp": "2026-06-19T10:00:00.000Z" }</code></pre>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- AUTH -->
+  <h2 class="sub" id="api-auth">5.2 Auth — <code>/api/v1/auth</code></h2>
+  <p>Rate-limited to <strong>10 requests per 15 minutes</strong> on <code>/login</code> and <code>/register</code>.</p>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/register</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Create a new user account. Sets passwordChangedAt to current timestamp (starts 45-day expiry clock).</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>fullName</code></td><td>string</td><td>Yes</td><td>2–120 chars</td></tr>
+          <tr><td><code>email</code></td><td>string</td><td>Yes</td><td>Valid email, unique</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td>Yes</td><td>Min 8 chars</td></tr>
+          <tr><td><code>phone</code></td><td>string</td><td>No</td><td>Stored encrypted</td></tr>
+          <tr><td><code>roleId</code></td><td>integer</td><td>No</td><td>Defaults to system default role</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Response 201</strong> — Created user. &nbsp; <strong>Errors:</strong> <code>409</code> email taken · <code>400</code> invalid role</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/login</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">HMIS Dev Team</span>
+        <span class="key">@modifiedDate</span> <span class="val">2026-06-19</span>
+        <span class="key">@description</span>  <span class="val">Authenticate and receive token pair. Checks password expiry (45 days) and initializes idle session timer in Redis (5 min TTL).</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+        <tbody>
+          <tr><td><code>email</code></td><td>string</td><td>Yes</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <pre><code>// Response 200
+{ "data": { "accessToken": "eyJ...", "refreshToken": "eyJ...", "expiresIn": "15m", "user": {...} } }</code></pre>
+      <p><strong>Errors:</strong> <code>401</code> invalid credentials · <code>401</code> account deactivated · <code>403</code> PASSWORD_EXPIRED</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/refresh</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Exchange refresh token for a new token pair (rotation). Resets idle session TTL.</span>
+        <span class="key">@roles</span>        <span class="val">Public (requires valid refresh token)</span>
+      </div>
+      <p><strong>Body:</strong> <code>{ "refreshToken": "eyJ..." }</code> &nbsp; <strong>Errors:</strong> <code>401</code> token revoked or invalid</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/logout</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Invalidates refresh token in Redis and deletes the idle session key.</span>
+        <span class="key">@roles</span>        <span class="val">Any authenticated user</span>
+      </div>
+      <p><strong>Response 204:</strong> No Content.</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/forgot-password</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Sends 6-digit OTP to registered email. OTP stored in Redis with 10-min TTL.</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <p><strong>Body:</strong> <code>{ "email": "user@hospital.com" }</code></p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/verify-otp</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Validates OTP and issues a short-lived reset token.</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <p><strong>Body:</strong> <code>{ "email", "otp" }</code> &nbsp; <strong>Response:</strong> <code>{ "resetToken": "eyJ..." }</code></p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/reset-password</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Resets password using OTP. Updates passwordChangedAt to reset the 45-day expiry clock.</span>
+        <span class="key">@roles</span>        <span class="val">Public</span>
+      </div>
+      <p><strong>Body:</strong> <code>{ "email", "otp", "newPassword" }</code></p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/auth/change-password</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Changes password for authenticated user. Verifies oldPassword, updates passwordChangedAt.</span>
+        <span class="key">@roles</span>        <span class="val">Any authenticated user</span>
+      </div>
+      <p><strong>Body:</strong> <code>{ "oldPassword", "newPassword" }</code> &nbsp; <strong>Errors:</strong> <code>400</code> old password incorrect</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- USERS -->
+  <h2 class="sub" id="api-users">5.3 Users — <code>/api/v1/users</code></h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/users/me</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Returns authenticated user's profile (no password field).</span>
+        <span class="key">@roles</span>        <span class="val">Any authenticated user</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/users</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">List all users with optional filters. Paginated.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A</span>
+      </div>
+      <p><strong>Query params:</strong> <code>page</code> · <code>limit</code> (max 100) · <code>status</code> (0 or 1)</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/users/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Fetch a single user by ID.</span>
+        <span class="key">@roles</span>        <span class="val">Any authenticated user</span>
+      </div>
+      <p><strong>Errors:</strong> <code>404</code> not found</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-put">PUT</span><span>/users/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Update user profile. Users may update own profile; admins may update any.</span>
+        <span class="key">@roles</span>        <span class="val">Any authenticated user (own) · SA, A (any)</span>
+      </div>
+      <p><strong>Body (optional):</strong> <code>fullName</code> · <code>phone</code></p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-delete">DELETE</span><span>/users/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Soft-delete user — sets status = 0 (inactive). Non-destructive.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PATIENTS -->
+  <h2 class="sub" id="api-patients">5.4 Patients — <code>/api/v1/patients</code></h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/patients</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">List patients with search and pagination. Encrypted fields decrypted on retrieval.</span>
+        <span class="key">@roles</span>        <span class="val">All authenticated roles</span>
+      </div>
+      <p><strong>Query params:</strong> <code>page</code> · <code>limit</code> · <code>search</code> (name/phone/email) · <code>status</code></p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/patients</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Create a new patient. PII fields (phone, email, address) encrypted with AES-256-GCM before storage.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A, R</span>
+      </div>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Encrypted</th></tr></thead>
+        <tbody>
+          <tr><td><code>fullName</code></td><td>string</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>dateOfBirth</code></td><td>date</td><td>No</td><td>No</td></tr>
+          <tr><td><code>gender</code></td><td>string</td><td>No</td><td>No</td></tr>
+          <tr><td><code>phone</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>email</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>address</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>bloodGroup</code></td><td>string</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Response 201</strong> — Patient with auto-generated <code>patientCode</code> (e.g. <code>PAT-00042</code>).</p>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/patients/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Fetch patient by ID with related appointment/visit counts. Decrypts PII fields.</span>
+        <span class="key">@roles</span>        <span class="val">All authenticated roles</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-put">PUT</span><span>/patients/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Update patient details. Re-encrypts any changed PII fields.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A, R</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-delete">DELETE</span><span>/patients/:id</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Soft-deactivate patient (status = 0). Records are never deleted.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- DOCTORS -->
+  <h2 class="sub" id="api-doctors">5.5 Doctors — <code>/api/v1/doctors</code></h2>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/doctors</code></td><td>List doctor profiles — query: page, limit, specialization, status</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/doctors</code></td><td>Create doctor profile linked to existing user (must have doctor role)</td><td>SA, A</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/doctors/:id</code></td><td>Fetch doctor by ID</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/doctors/:id</code></td><td>Update specialization, qualification, fees</td><td>SA, A</td></tr>
+      <tr><td><span class="pill pill-delete">DELETE</span></td><td><code>/doctors/:id</code></td><td>Soft-deactivate</td><td>SA, A</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- APPOINTMENTS -->
+  <h2 class="sub" id="api-appointments">5.6 Appointments — <code>/api/v1/appointments</code></h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/appointments</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Schedule a patient appointment with a doctor.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A, R, D</span>
+      </div>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Values</th></tr></thead>
+        <tbody>
+          <tr><td><code>patientId</code></td><td>integer</td><td>Yes</td><td>—</td></tr>
+          <tr><td><code>doctorId</code></td><td>integer</td><td>Yes</td><td>—</td></tr>
+          <tr><td><code>appointmentDate</code></td><td>date</td><td>Yes</td><td>YYYY-MM-DD</td></tr>
+          <tr><td><code>appointmentTime</code></td><td>string</td><td>Yes</td><td>HH:MM</td></tr>
+          <tr><td><code>type</code></td><td>string</td><td>No</td><td>OPD (default), IPD, EMERGENCY</td></tr>
+          <tr><td><code>notes</code></td><td>string</td><td>No</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Status lifecycle:</strong> SCHEDULED → CONFIRMED → COMPLETED or CANCELLED / NO_SHOW</p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/appointments</code></td><td>List with filters: patientId, doctorId, date, status, type</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/appointments/:id</code></td><td>Single appointment</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/appointments/:id</code></td><td>Update details or change status</td><td>SA, A, R, D</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- OPD -->
+  <h2 class="sub" id="api-opd">5.7 OPD — <code>/api/v1/opd</code></h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/opd</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Record an outpatient visit. Clinical fields (chiefComplaint, diagnosis, prescription) are encrypted with AES-256-GCM.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A, D, N</span>
+      </div>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Encrypted</th></tr></thead>
+        <tbody>
+          <tr><td><code>patientId</code></td><td>integer</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>doctorId</code></td><td>integer</td><td>Yes</td><td>No</td></tr>
+          <tr><td><code>chiefComplaint</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>diagnosis</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>prescription</code></td><td>string</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>followUpDate</code></td><td>date</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/opd</code></td><td>List OPD visits</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/opd/:id</code></td><td>Single OPD visit (fields decrypted)</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/opd/:id</code></td><td>Update diagnosis, prescription, close visit (status: CLOSED)</td><td>SA, A, D, N</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- IPD -->
+  <h2 class="sub" id="api-ipd">5.8 IPD — <code>/api/v1/ipd</code></h2>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/ipd</code></td><td>List admissions</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/ipd</code></td><td>Admit patient — diagnosis encrypted</td><td>SA, A, D</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/ipd/:id</code></td><td>Single admission record (decrypted)</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/ipd/:id</code></td><td>Update admission details</td><td>SA, A, D, N</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/ipd/:id/discharge</code></td><td>Discharge patient — status → DISCHARGED, records dischargeDate</td><td>SA, A, D</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- BILLING -->
+  <h2 class="sub" id="api-billing">5.9 Billing — <code>/api/v1/billing</code></h2>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-post">POST</span><span>/billing</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Create a bill with line items. totalAmount calculated server-side. Status starts as PENDING.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A, R</span>
+      </div>
+      <pre><code>// Body
+{ "patientId": 1, "items": [
+  { "description": "Consultation", "quantity": 1, "unitPrice": 500 },
+  { "description": "X-Ray",        "quantity": 1, "unitPrice": 1200 }
+]}</code></pre>
+      <p><strong>Response 201</strong> — Bill with auto-generated <code>billNumber</code>. &nbsp; Status lifecycle: PENDING → PARTIAL → PAID</p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/billing</code></td><td>List bills — query: patientId, status, fromDate, toDate</td><td>SA, A, R</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/billing/:id</code></td><td>Bill with all billItems</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/billing/:id/payment</code></td><td>Record payment — body: { amount } — transitions PENDING→PARTIAL→PAID</td><td>SA, A, R</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- PHARMACY -->
+  <h2 class="sub" id="api-pharmacy">5.10 Pharmacy — <code>/api/v1/pharmacy</code></h2>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/pharmacy</code></td><td>List medicines in inventory</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/pharmacy</code></td><td>Add medicine — fields: name, genericName, category, unit, stock, reorderLevel, unitPrice</td><td>SA, A, PH</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/pharmacy/:id</code></td><td>Single medicine</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/pharmacy/:id</code></td><td>Update details or restock (stock field)</td><td>SA, A, PH</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/pharmacy/:id/dispense</code></td><td>Dispense medicine — decrements stock — errors: 400 insufficient stock</td><td>SA, A, PH, D</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- LABORATORY -->
+  <h2 class="sub" id="api-laboratory">5.11 Laboratory — <code>/api/v1/laboratory</code></h2>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Roles</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/laboratory/tests</code></td><td>List available lab tests</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/laboratory/tests</code></td><td>Add test — testName, category, price, turnaround (hours)</td><td>SA, A</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/laboratory/tests/:id</code></td><td>Update test details</td><td>SA, A</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/laboratory/orders</code></td><td>List lab orders</td><td>All authenticated</td></tr>
+      <tr><td><span class="pill pill-post">POST</span></td><td><code>/laboratory/orders</code></td><td>Place lab order — patientId, testId — status: PENDING</td><td>SA, A, D, LT</td></tr>
+      <tr><td><span class="pill pill-put">PUT</span></td><td><code>/laboratory/orders/:id/result</code></td><td>Record result (encrypted) — PENDING → IN_PROGRESS → COMPLETED</td><td>SA, A, LT</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <!-- REPORTS -->
+  <h2 class="sub" id="api-reports">5.12 Reports — <code>/api/v1/reports</code></h2>
+  <p>All report endpoints require role <strong>SA or A</strong>.</p>
+
+  <div class="jsdoc">
+    <div class="jsdoc-header"><span class="pill pill-get">GET</span><span>/reports/dashboard</span></div>
+    <div class="jsdoc-body">
+      <div class="jsdoc-meta">
+        <span class="key">@author</span>       <span class="val">HMIS Dev Team</span>
+        <span class="key">@created</span>      <span class="val">2026-06-19</span>
+        <span class="key">@modifiedBy</span>   <span class="val">—</span>
+        <span class="key">@modifiedDate</span> <span class="val">—</span>
+        <span class="key">@description</span>  <span class="val">Hospital-wide summary statistics aggregated across all modules.</span>
+        <span class="key">@roles</span>        <span class="val">SA, A</span>
+      </div>
+      <pre><code>{
+  "data": {
+    "totalPatients": 1200, "totalDoctors": 45,
+    "todayAppointments": 38, "activeIpdAdmissions": 12,
+    "pendingLabOrders": 7,  "todayRevenue": 95000.00
+  }
+}</code></pre>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/reports/revenue</code></td><td>Revenue over date range — query: fromDate, toDate (required)</td></tr>
+      <tr><td><span class="pill pill-get">GET</span></td><td><code>/reports/appointments</code></td><td>Appointment statistics — query: fromDate, toDate (required)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     6. DATABASE
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="database">
+  <h1 class="section-title">6. Database Schema</h1>
+  <p class="section-subtitle">PostgreSQL with two schemas — <code>auth</code> (access control) and <code>public</code> (clinical &amp; operational data). Managed by Prisma 7.</p>
+
+  <div class="alert alert-warning">
+    <strong>Documentation In Progress</strong>
+    Detailed database schema documentation — including full table DDLs, indexes, foreign key constraints, migration guides, and seeding instructions — will be added in a future update. The ERD overview and key table summaries below reflect the current schema state.
+  </div>
+
+  <h2 class="sub">6.1 Read / Write Database Split</h2>
+
+  <div class="alert alert-info">
+    <strong>Performance Architecture — Separate Read and Write Databases</strong>
+    To maximize throughput and reduce latency, the system uses two separate PostgreSQL instances: a <strong>Write DB (Primary)</strong> for all data-mutation operations and a <strong>Read DB (Replica)</strong> for all query operations. The replica streams changes from the primary via PostgreSQL streaming replication.
+  </div>
+
+  <table>
+    <thead><tr><th>Database</th><th>Env Variable</th><th>Operations</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Write DB</strong> (Primary)</td>
+        <td><code>DATABASE_URL</code></td>
+        <td>INSERT, UPDATE, DELETE, migrations</td>
+        <td>Single source of truth; guarantees strong consistency for all writes</td>
+      </tr>
+      <tr>
+        <td><strong>Read DB</strong> (Replica)</td>
+        <td><code>DATABASE_READ_URL</code></td>
+        <td>SELECT (all GET endpoints, reports, lists)</td>
+        <td>Offloads read traffic from primary; improves query performance under load</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">Prisma Client Setup (src/config/database.js)</h3>
+  <pre><code>import { PrismaClient } from '@prisma/client';
+
+// Write client — used for all mutations
+export const prismaWrite = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_URL } },
+});
+
+// Read client — used for all SELECT queries
+export const prismaRead = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_READ_URL } },
+});</code></pre>
+
+  <h3 class="subsub">Usage in Repository Layer</h3>
+  <pre><code>import { prismaWrite, prismaRead } from '../../config/database.js';
+
+// ✅ Read operation — use Read DB
+export const findById = (id) =&gt;
+  prismaRead.patient.findUnique({ where: { id } });
+
+// ✅ Write operation — use Write DB
+export const create = (data) =&gt;
+  prismaWrite.patient.create({ data });
+
+export const update = (id, data) =&gt;
+  prismaWrite.patient.update({ where: { id }, data });
+
+export const remove = (id) =&gt;
+  prismaWrite.patient.delete({ where: { id } });</code></pre>
+
+  <div class="alert alert-warning">
+    <strong>Replication Lag Consideration</strong>
+    PostgreSQL streaming replication is near-real-time but not instantaneous. For operations where a write must be immediately visible to the same user (e.g., create-then-redirect), either read from the Write DB directly or add a short retry/wait strategy. For bulk reads, report queries, and list endpoints the replica is always preferred.
+  </div>
+
+  <h2 class="sub">6.2 Entity Relationship Overview</h2>
+  <div class="diagram">auth schema
+────────────────────────────────────────────────────────
+ Role                          User
+ ─────                         ──────
+ id (PK)                       id (PK)
+ roleName (unique)              fullName
+ roleType                       email (unique)
+ permissions (JSON)             phone            ← encrypted
+                                password         ← bcrypt hash
+                    1           passwordChangedAt← expiry clock
+ Role ──────────────────────── User
+                    *
+
+public schema
+────────────────────────────────────────────────────────
+ Patient         Doctor         Appointment
+  id (PK)         id (PK)        id (PK)
+  patientCode     userId (FK)    patientId (FK)
+  fullName        specializ.     doctorId (FK)
+  phone ← enc     qualific.      date, time
+  email ← enc     expYears       type, status
+  address ← enc   fee
+  bloodGroup
+  status
+
+ Patient ─────────────────────── OpdVisit ──────── Doctor
+   1               *         *          (diagnosis enc)  1
+
+ Patient ─────────────────────── IpdAdmission ──── Doctor
+   1               *         *          (diagnosis enc)  1
+
+ Patient ─────────────────────── Bill ─── BillItem
+   1               *                 1         *
+
+ Patient ─────────────────────── LabOrder ──────── LabTest
+   1               *         *     (result enc)       1
+
+ Medicine ──────────────────────── Dispensation
+   1                   *</div>
+
+  <h2 class="sub">6.3 Core Tables</h2>
+
+  <h3 class="subsub">auth.users</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INT</td><td>PK, autoincrement</td><td>—</td></tr>
+      <tr><td><code>full_name</code></td><td>VARCHAR(120)</td><td>Not null</td><td>—</td></tr>
+      <tr><td><code>email</code></td><td>VARCHAR(150)</td><td>Unique, not null</td><td>—</td></tr>
+      <tr><td><code>phone</code></td><td>VARCHAR(20)</td><td>Nullable</td><td>—</td></tr>
+      <tr><td><code>password</code></td><td>VARCHAR(255)</td><td>Not null</td><td>bcrypt, 12 rounds</td></tr>
+      <tr><td><code>password_changed_at</code></td><td>TIMESTAMPTZ</td><td>Default now()</td><td>45-day expiry clock</td></tr>
+      <tr><td><code>role_id</code></td><td>INT</td><td>FK → auth.user_roles.id</td><td>—</td></tr>
+      <tr><td><code>status</code></td><td>INT</td><td>—</td><td>1=active, 0=inactive</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>Default now()</td><td>—</td></tr>
+      <tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>Auto-updated</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">auth.user_roles</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Seed Values</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INT PK</td><td>—</td></tr>
+      <tr><td><code>role_name</code></td><td>VARCHAR(50) unique</td><td>super_admin, admin, doctor, nurse, pharmacist, lab_technician, receptionist, patient</td></tr>
+      <tr><td><code>role_type</code></td><td>VARCHAR(50)</td><td>administrative, clinical, operational, patient</td></tr>
+      <tr><td><code>permissions</code></td><td>JSON nullable</td><td>Reserved for future granular permissions</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">public.patients</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Encrypted</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>INT PK</td><td>—</td><td>—</td></tr>
+      <tr><td><code>patient_code</code></td><td>VARCHAR(20) unique</td><td>—</td><td>e.g. PAT-00042</td></tr>
+      <tr><td><code>full_name</code></td><td>VARCHAR(120)</td><td>—</td><td>—</td></tr>
+      <tr><td><code>date_of_birth</code></td><td>DATE</td><td>—</td><td>—</td></tr>
+      <tr><td><code>gender</code></td><td>VARCHAR(10)</td><td>—</td><td>male, female, other</td></tr>
+      <tr><td><code>phone</code></td><td>TEXT</td><td>Yes (AES-256-GCM)</td><td>—</td></tr>
+      <tr><td><code>email</code></td><td>TEXT</td><td>Yes (AES-256-GCM)</td><td>—</td></tr>
+      <tr><td><code>address</code></td><td>TEXT</td><td>Yes (AES-256-GCM)</td><td>—</td></tr>
+      <tr><td><code>blood_group</code></td><td>VARCHAR(5)</td><td>—</td><td>A+, O-, etc.</td></tr>
+      <tr><td><code>status</code></td><td>INT</td><td>—</td><td>1=active, 0=deactivated</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsub">Other Public Tables (Summary)</h3>
+  <table>
+    <thead><tr><th>Table</th><th>Key Fields</th><th>Status Values</th></tr></thead>
+    <tbody>
+      <tr><td><code>public.appointments</code></td><td>patientId, doctorId, date, time, type</td><td>SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW</td></tr>
+      <tr><td><code>public.opd_visits</code></td><td>patientId, doctorId, chiefComplaint*, diagnosis*, prescription*</td><td>OPEN, CLOSED</td></tr>
+      <tr><td><code>public.ipd_admissions</code></td><td>patientId, doctorId, bedNumber, ward, diagnosis*</td><td>ADMITTED, DISCHARGED, TRANSFERRED</td></tr>
+      <tr><td><code>public.bills</code></td><td>patientId, billNumber, totalAmount, paidAmount</td><td>PENDING, PARTIAL, PAID, CANCELLED</td></tr>
+      <tr><td><code>public.bill_items</code></td><td>billId, description, quantity, unitPrice, totalPrice</td><td>—</td></tr>
+      <tr><td><code>public.medicines</code></td><td>name, stock, reorderLevel, unitPrice</td><td>1=active</td></tr>
+      <tr><td><code>public.dispensations</code></td><td>medicineId, quantity, dispensedTo, dispensedAt</td><td>Immutable audit record</td></tr>
+      <tr><td><code>public.lab_tests</code></td><td>testName, category, price, turnaround</td><td>—</td></tr>
+      <tr><td><code>public.lab_orders</code></td><td>patientId, testId, result*, resultDate</td><td>PENDING, IN_PROGRESS, COMPLETED, CANCELLED</td></tr>
+    </tbody>
+  </table>
+  <p><em>* AES-256-GCM encrypted field</em></p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     7. LOGGING (DATABASE LOG TABLE)
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="logging">
+  <h1 class="section-title">7. Logging (Database Log Table)</h1>
+  <p class="section-subtitle">API activity and system events are logged to a database table instead of flat files, enabling structured querying and audit trail enforcement.</p>
+
+  <div class="alert alert-info">
+    <strong>Design Decision — DB Table over Files</strong>
+    File-based logs cannot be queried by date range, user, or endpoint without grep/awk. A database log table allows filtering by any combination of fields, supports indexed lookups, and integrates directly with admin dashboards.
+  </div>
+
+  <h2 class="sub">7.1 API Log Table DDL</h2>
+  <pre><code>CREATE TABLE public.api_logs (
+  id            BIGSERIAL PRIMARY KEY,
+  request_id    UUID          DEFAULT gen_random_uuid(),
+  method        VARCHAR(10)   NOT NULL,
+  path          VARCHAR(500)  NOT NULL,
+  status_code   SMALLINT,
+  response_time INT,                      -- milliseconds
+  user_id       INT           REFERENCES auth.users(id) ON DELETE SET NULL,
+  user_role     VARCHAR(50),
+  ip_address    INET,
+  user_agent    VARCHAR(500),
+  error_message TEXT,
+  level         VARCHAR(10)   NOT NULL DEFAULT 'info', -- info | warn | error
+  logged_at     TIMESTAMPTZ   NOT NULL DEFAULT now()
+) PARTITION BY RANGE (logged_at);
+
+-- Monthly partitions (example for June 2026)
+CREATE TABLE public.api_logs_2026_06
+  PARTITION OF public.api_logs
+  FOR VALUES FROM ('2026-06-01') TO ('2026-07-01');
+
+-- Indexes
+CREATE INDEX idx_api_logs_user_id   ON public.api_logs (user_id);
+CREATE INDEX idx_api_logs_path      ON public.api_logs (path);
+CREATE INDEX idx_api_logs_logged_at ON public.api_logs (logged_at DESC);
+CREATE INDEX idx_api_logs_level     ON public.api_logs (level) WHERE level != 'info';</code></pre>
+
+  <h2 class="sub">7.2 System Changelog Table DDL</h2>
+  <pre><code>CREATE TABLE public.system_changelogs (
+  id            SERIAL PRIMARY KEY,
+  version       VARCHAR(20)   NOT NULL,
+  change_type   VARCHAR(30)   NOT NULL,
+  module        VARCHAR(50),
+  description   TEXT          NOT NULL,
+  jira_ticket   VARCHAR(30),
+  author_name   VARCHAR(120)  NOT NULL,
+  author_email  VARCHAR(150),
+  reviewed_by   VARCHAR(120),
+  change_date   DATE          NOT NULL DEFAULT CURRENT_DATE,
+  created_at    TIMESTAMPTZ   DEFAULT now()
+);</code></pre>
+
+  <h2 class="sub">7.3 Winston DB Transport Integration</h2>
+  <pre><code>/**
+ * @module logger
+ * @description Winston logger with PostgreSQL transport for structured API logging.
+ * @author HMIS Dev Team
+ * @created 2026-06-19
+ * @modified — —
+ */
+import winston from 'winston';
+import Transport from 'winston-transport';
+import pool from './database.js';
+
+class PgTransport extends Transport {
+  async log(info, callback) {
+    const { method, path, statusCode, responseTime,
+            userId, userRole, ip, userAgent, message, level } = info;
+    await pool.query(
+      `INSERT INTO public.api_logs
+         (method, path, status_code, response_time, user_id, user_role, ip_address, user_agent, error_message, level)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [method, path, statusCode, responseTime, userId, userRole, ip, userAgent,
+       level === 'error' ? message : null, level]
+    );
+    callback();
+  }
+}
+
+export const logger = winston.createLogger({
+  transports: [
+    new PgTransport({ level: 'info' }),
+    ...(process.env.NODE_ENV !== 'production' ? [new winston.transports.Console()] : [])
+  ]
+});</code></pre>
+
+  <h2 class="sub">7.4 Common Log Queries</h2>
+  <pre><code>-- Errors in the last hour
+SELECT * FROM public.api_logs
+WHERE level = 'error' AND logged_at > now() - INTERVAL '1 hour'
+ORDER BY logged_at DESC;
+
+-- Top 10 slowest endpoints (last 24h)
+SELECT path, AVG(response_time) AS avg_ms, COUNT(*) AS hits
+FROM public.api_logs
+WHERE logged_at > now() - INTERVAL '24 hours'
+GROUP BY path ORDER BY avg_ms DESC LIMIT 10;
+
+-- Activity by user
+SELECT user_id, COUNT(*) AS requests, MAX(logged_at) AS last_seen
+FROM public.api_logs
+WHERE logged_at > now() - INTERVAL '7 days'
+GROUP BY user_id ORDER BY requests DESC;</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     8. DEPLOYMENT
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="deployment">
+  <h1 class="section-title">8. Deployment</h1>
+  <p class="section-subtitle">CI/CD pipeline-based deployment — automated build, test, and deploy workflow.</p>
+
+  <h2 class="sub">8.1 Environment Variables</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>NODE_ENV</code></td><td>Yes</td><td>development</td><td>production enables cluster mode</td></tr>
+      <tr><td><code>WEBSERVER_PORT</code></td><td>No</td><td>5000</td><td>Internal Node.js port</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>—</td><td>Write DB (Primary) — PostgreSQL connection string for all INSERT/UPDATE/DELETE</td></tr>
+      <tr><td><code>DATABASE_READ_URL</code></td><td>Yes</td><td>—</td><td>Read DB (Replica) — PostgreSQL connection string for all SELECT queries</td></tr>
+      <tr><td><code>JWT_ACCESS_SECRET</code></td><td>Yes</td><td>—</td><td>Min 64 random chars</td></tr>
+      <tr><td><code>JWT_REFRESH_SECRET</code></td><td>Yes</td><td>—</td><td>Min 64 random chars, different from access</td></tr>
+      <tr><td><code>DATA_ENCRYPTION_KEY</code></td><td>Yes</td><td>—</td><td>32-byte hex (64 chars) for AES-256-GCM</td></tr>
+      <tr><td><code>REDIS_HOST</code></td><td>No</td><td>127.0.0.1</td><td>—</td></tr>
+      <tr><td><code>REDIS_PASSWORD</code></td><td>No</td><td>—</td><td>Set in production</td></tr>
+      <tr><td><code>CORS_ORIGIN</code></td><td>No</td><td>*</td><td>Comma-separated allowed origins</td></tr>
+      <tr><td><code>LOG_LEVEL</code></td><td>No</td><td>info</td><td>error, warn, info, debug</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">8.2 CI/CD Pipeline</h2>
+  <div class="alert alert-info">
+    <strong>CI/CD Deployment</strong>
+    Deployment is fully managed through a CI/CD pipeline (e.g. GitHub Actions / GitLab CI). On every merge to the production branch, the pipeline runs linting, tests, builds the application, applies database migrations, and deploys to the target server automatically — no manual Docker steps required.
+  </div>
+  <pre><code># CI/CD pipeline stages (runs automatically on merge to production branch):
+
+# Stage 1 — Install dependencies
+npm ci
+
+# Stage 2 — Lint &amp; test
+npm run lint
+npm test
+
+# Stage 3 — Apply database migrations
+npx prisma migrate deploy
+
+# Stage 4 — Start / restart application
+npm start
+
+# Stage 5 — Health check
+curl http://&lt;server&gt;:5000/api/v1/health
+# {"status":"ok","uptime":12.3,"timestamp":"..."}</code></pre>
+
+  <h2 class="sub">8.3 Deployment Targets</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Runtime</th><th>Port</th></tr></thead>
+    <tbody>
+      <tr><td>API (Node.js)</td><td>Node 20+ (cluster mode in production)</td><td>WEBSERVER_EXPOSED_PORT → 5000</td></tr>
+      <tr><td>PostgreSQL</td><td>PostgreSQL 18 (managed or self-hosted)</td><td>5432</td></tr>
+      <tr><td>Redis</td><td>Redis 6+ (managed or self-hosted)</td><td>6379</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">8.4 Nginx Reverse Proxy</h2>
+  <pre><code>upstream hmis_api { server 127.0.0.1:5000; }
+
+server {
+    listen 443 ssl;
+    server_name api.hospital.com;
+    ssl_certificate     /etc/letsencrypt/live/api.hospital.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.hospital.com/privkey.pem;
+    client_max_body_size 10M;
+    location / {
+        proxy_pass http://hmis_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     9. DEVELOPMENT
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="development">
+  <h1 class="section-title">9. Development Guide</h1>
+
+  <h2 class="sub">9.1 Prerequisites</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Version</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js</td><td>20+</td><td>ESM ("type": "module")</td></tr>
+      <tr><td>npm</td><td>9+</td><td>Ships with Node 20</td></tr>
+      <tr><td>PostgreSQL</td><td>18+</td><td>Local or Docker</td></tr>
+      <tr><td>Redis</td><td>6+</td><td>Local or Docker</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">9.2 Local Setup</h2>
+  <pre><code>git clone &lt;repo-url&gt; &amp;&amp; cd hmis-api
+npm install
+cp .env.example .env           # fill in minimum dev values
+docker compose up postgres redis -d
+npm run db:generate
+npm run db:migrate
+npm run dev                    # → http://localhost:5000
+# Swagger UI → http://localhost:5000/api/docs</code></pre>
+
+  <h2 class="sub">9.3 npm Scripts</h2>
+  <table>
+    <thead><tr><th>Script</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run dev</code></td><td>Nodemon dev server with hot reload</td></tr>
+      <tr><td><code>npm start</code></td><td>Production start (no reload)</td></tr>
+      <tr><td><code>npm run db:generate</code></td><td>Regenerate Prisma client after schema changes</td></tr>
+      <tr><td><code>npm run db:migrate</code></td><td>Create and apply new migration</td></tr>
+      <tr><td><code>npm run db:studio</code></td><td>Open Prisma Studio GUI</td></tr>
+      <tr><td><code>npm test</code></td><td>All tests (Jest)</td></tr>
+      <tr><td><code>npm run test:unit</code></td><td>Unit tests only</td></tr>
+      <tr><td><code>npm run test:integration</code></td><td>Integration tests only</td></tr>
+      <tr><td><code>npm run test:coverage</code></td><td>Generate coverage report</td></tr>
+      <tr><td><code>npm run lint</code></td><td>ESLint source</td></tr>
+      <tr><td><code>npm run lint:fix</code></td><td>Auto-fix lint issues</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">9.4 Adding a New Module</h2>
+  <pre><code>src/modules/{name}/
+├── {name}.route.js       ← wire HTTP verbs + middleware
+├── {name}.controller.js  ← extract req → call service → sendSuccess
+├── {name}.service.js     ← business logic, throw ApiError subclasses
+├── {name}.repository.js  ← Prisma queries only
+└── {name}.validator.js   ← Joi schemas</code></pre>
+  <p>Register in <code>src/routes/index.js</code> then add Prisma model and run <code>npm run db:migrate</code>.</p>
+
+  <h2 class="sub">9.5 JSDoc Standard for All Functions</h2>
+  <p>Every exported function must include the following JSDoc block:</p>
+  <pre><code>/**
+ * @function functionName
+ * @description What the function does (one line).
+ * @author     Full Name
+ * @created    YYYY-MM-DD
+ * @modifiedBy Full Name (or — if never modified)
+ * @modifiedDate YYYY-MM-DD (or —)
+ *
+ * @param  {Type} paramName - Description
+ * @returns {Type} Description
+ * @throws  {ErrorClass} When condition
+ */</code></pre>
+
+  <h2 class="sub">9.6 Response Helpers</h2>
+  <table>
+    <thead><tr><th>Helper</th><th>Status</th><th>Use Case</th></tr></thead>
+    <tbody>
+      <tr><td><code>sendSuccess(res, data)</code></td><td>200</td><td>Successful GET / action</td></tr>
+      <tr><td><code>sendCreated(res, data)</code></td><td>201</td><td>Resource created</td></tr>
+      <tr><td><code>sendNoContent(res)</code></td><td>204</td><td>Delete / logout</td></tr>
+      <tr><td><code>sendPaginated(res, data, total, page, limit)</code></td><td>200</td><td>List endpoints</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">9.7 Language Support (Hindi ↔ English)</h2>
+  <div class="alert alert-info">
+    <strong>Scope — Labels and Static Content Only</strong>
+    The Hindi ↔ English language converter applies exclusively to UI <strong>labels and static content</strong> — button text, field labels, headings, menu items, error messages, and other hard-coded strings. It does <strong>not</strong> translate dynamic data such as patient names, diagnoses, prescriptions, doctor notes, or any user-entered content. Dynamic data is always stored and returned as entered by the user.
+  </div>
+  <table>
+    <thead><tr><th>Content Type</th><th>Translated (Hi ↔ En)?</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>UI Labels</td><td>Yes</td><td>"Patient Name", "Date of Birth", "Submit", "Cancel"</td></tr>
+      <tr><td>Static Messages</td><td>Yes</td><td>Validation errors, success toasts, page headings</td></tr>
+      <tr><td>Dynamic / User Data</td><td>No</td><td>Patient names, diagnoses, prescriptions, notes</td></tr>
+      <tr><td>API Response Keys</td><td>No</td><td>JSON field names remain in English at all times</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">9.9 Error Classes</h2>
+  <pre><code>import { NotFoundError, BadRequestError, ConflictError, PasswordExpiredError }
+  from '../../utils/ApiError.js';
+
+throw new NotFoundError('Patient not found');          // 404
+throw new BadRequestError('Insufficient stock');       // 400
+throw new ConflictError('Email already registered');   // 409
+throw new PasswordExpiredError('Password expired');    // 403</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     10. HTTP STATUS CODES
+════════════════════════════════════════════════════════════════════ -->
+<div class="section" id="http-codes">
+  <h1 class="section-title">10. HTTP Status Codes</h1>
+  <table>
+    <thead><tr><th>Code</th><th>Meaning</th><th>When Used</th></tr></thead>
+    <tbody>
+      <tr><td><strong>200</strong></td><td>OK</td><td>Successful GET, PUT, action responses</td></tr>
+      <tr><td><strong>201</strong></td><td>Created</td><td>Resource successfully created (POST)</td></tr>
+      <tr><td><strong>204</strong></td><td>No Content</td><td>Logout, delete with no body needed</td></tr>
+      <tr><td><strong>400</strong></td><td>Bad Request</td><td>Business rule violation (wrong password, insufficient stock)</td></tr>
+      <tr><td><strong>401</strong></td><td>Unauthorized</td><td>Missing/expired/invalid JWT; SESSION_IDLE_EXPIRED</td></tr>
+      <tr><td><strong>403</strong></td><td>Forbidden</td><td>Insufficient role; PASSWORD_EXPIRED</td></tr>
+      <tr><td><strong>404</strong></td><td>Not Found</td><td>Resource does not exist</td></tr>
+      <tr><td><strong>422</strong></td><td>Unprocessable Entity</td><td>Joi validation failure</td></tr>
+      <tr><td><strong>429</strong></td><td>Too Many Requests</td><td>Rate limit exceeded</td></tr>
+      <tr><td><strong>500</strong></td><td>Internal Server Error</td><td>Unhandled / non-operational errors</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 60px; text-align: center; color: var(--muted); font-size: 12px; border-top: 2px solid var(--border); padding-top: 20px;">
+    <p><strong>HMIS NODE API — Complete Technical Documentation</strong></p>
+    <p>Version 1.0.1 &nbsp;|&nbsp; Generated: 19 June 2026 &nbsp;|&nbsp; CONFIDENTIAL — Internal Use Only</p>
+    <p>For issues or amendments contact the HMIS Development Team.</p>
+  </div>
+</div>
+
+</body>
+</html>
