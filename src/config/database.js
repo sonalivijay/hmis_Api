@@ -6,7 +6,7 @@ const config = {
     password: process.env.DBPASSWORD,
     server: process.env.DBHOST,
     database: process.env.DBNAME,
-    port: parseInt(process.env.DBPORT, 10) || 1433,
+    // port: parseInt(process.env.DBPORT, 10) || 1433,
     options: {
         encrypt: process.env.DB_ENCRYPT === 'true',
         trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE === 'true'
