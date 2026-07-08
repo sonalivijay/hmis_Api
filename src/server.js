@@ -13,7 +13,7 @@ const USE_CLUSTER = process.env.NODE_ENV === 'production';
 async function startServer() {
     try {
         await connectDB();
-        await connectRedis();
+        // await connectRedis();
 
         const server = app.listen(PORT, () => {
             logger.info('Server started', {

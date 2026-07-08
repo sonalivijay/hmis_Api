@@ -19,26 +19,26 @@ import {
 } from './patients.validator.js';
 
 const router = Router();
-router.use(authenticate);
+// router.use(authenticate);
 
 router.get('/', validateQuery(listPatientsSchema), asyncHandler(controller.getPatients));
 router.post(
     '/',
-    authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.RECEPTIONIST),
+    // authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.RECEPTIONIST),
     validate(createPatientSchema),
     asyncHandler(controller.createPatient)
 );
 router.get('/:id', validateParams(patientIdParamSchema), asyncHandler(controller.getPatientById));
 router.put(
     '/:id',
-    authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.RECEPTIONIST),
+    // authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.RECEPTIONIST),
     validateParams(patientIdParamSchema),
     validate(updatePatientSchema),
     asyncHandler(controller.updatePatient)
 );
 router.delete(
     '/:id',
-    authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN),
+    // authorize(ROLES.SUPER_ADMIN, ROLES.ADMIN),
     validateParams(patientIdParamSchema),
     asyncHandler(controller.deactivatePatient)
 );

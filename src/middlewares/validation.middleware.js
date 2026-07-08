@@ -22,7 +22,10 @@ export function validate(schema, source = 'body') {
             const message = error.details.map((d) => d.message).join('; ');
             return next(new ApiError(422, message));
         }
-        req[source] = value;
+        // req[source] = value;
+
+        Object.assign(req[source], value);
+
         next();
     };
 }

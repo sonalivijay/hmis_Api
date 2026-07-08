@@ -55,7 +55,9 @@ export async function create(data) {
         phone: data.phone ?? null,
         email: data.email ?? null,
         address: data.address ?? null,
-        bloodGroup: data.bloodGroup ?? null
+        bloodGroup: data.bloodGroup ?? null,
+        guardianName: data.guardianName ?? null,
+        guardianRelationship: data.guardianRelationship ?? null
     });
     return recordset[0];
 }
@@ -80,7 +82,9 @@ export async function updateById(id, data) {
         email: data.email ?? null,
         address: data.address ?? null,
         bloodGroup: data.bloodGroup ?? null,
-        status: data.status ?? null
+        status: data.status ?? null,
+        guardianName: data.guardianName ?? null,
+        guardianRelationship: data.guardianRelationship ?? null
     });
     return recordset[0] ?? null;
 }

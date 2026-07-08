@@ -18,6 +18,8 @@ const config = {
     }
 };
 
+// console.log('Database configuration:', config);
+
 let pool;
 
 /**
